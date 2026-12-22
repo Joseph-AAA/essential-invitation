@@ -19,6 +19,12 @@ export const packageInfo: Record<PackageId, { name: string; price: number }> = {
   premium: { name: "Premium", price: 899 },
 };
 
+/** Extras a couple can add to their package. */
+export const addOnInfo = {
+  /** The painted Hkakabo Razi hero on Essential (included in Classic's "Hkakabo Razi" design). */
+  paintedHero: { price: 50 },
+};
+
 /** The couple's package (Essential when not set). */
 export function packageOf(couple: Couple): PackageId {
   return couple.package ?? "essential";

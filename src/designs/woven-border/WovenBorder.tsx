@@ -8,7 +8,7 @@ import { googleMapsEmbedUrl, googleMapsUrl, whatsappLink } from "@/lib/links";
 import { MusicButton, PinIcon, Reveal, SampleBar, StudioCredit, WhatsAppIcon, useCountdown, useMusic } from "@/components/shared";
 import { Cover } from "./Cover";
 import { Basket, CrossedCrossbows, Lute, PompomGarland, SilverDiscRow } from "@/motifs/lisu";
-import { hasPackage, packageInfo, packageOf } from "@/lib/packages";
+import { addOnInfo, hasPackage, packageInfo, packageOf } from "@/lib/packages";
 import { inLanguage, languagesOf } from "@/lib/language";
 import type { Language } from "@/types";
 import { DiamondRow, StripeBand, SvgDefs } from "./Ornaments";
@@ -22,6 +22,7 @@ import { DepthScene, askForTilt } from "./scenes/DepthScene";
 import { LanguageButton } from "./sections/LanguageButton";
 import { PEAK_SPACE as DRAWN_PEAK_SPACE, PutaoDrawing } from "./scenes/PutaoDrawing";
 import { PEAK_SPACE as PAINTED_PEAK_SPACE, PutaoPainting } from "./scenes/PutaoPainting";
+import { PutaoCoupleScene } from "./scenes/PutaoCoupleScene";
 
 type Phase = "closed" | "opening" | "leaving" | "open";
 
@@ -33,7 +34,10 @@ type Phase = "closed" | "opening" | "leaving" | "open";
 export function WovenBorder({ couple: base, designName }: { couple: Couple; designName: string }) {
   const languages = languagesOf(base);
   const [lang, setLang] = useState<Language>(base.language);
-  const couple = inLanguage(base, lang);
+  // Essential sample: visitors can preview the painted background add-on.
+  const [paintedPreview, setPaintedPreview] = useState(false);
+  const inLang = inLanguage(base, lang);
+  const couple = paintedPreview ? { ...inLang, paintedHero: true } : inLang;
   const t = labels[lang];
 
   // A guest's language choice is remembered for this invitation.
@@ -131,8 +135,28 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
         </div>
       </main>
 
-      {couple.sample && phase === "open" && <SampleBar t={t} designName={designName} pkg={packageInfo[packageOf(couple)]} />}
+      {couple.sample && phase === "open" && (
+        <SampleBar
+          t={t}
+          designName={hasPackage(couple, "classic") && base.paintedHero ? `${designName} (Hkakabo Razi)` : designName}
+          pkg={packageInfo[packageOf(couple)]}
+          extra={!hasPackage(couple, "classic") && !base.paintedHero && <PaintedSwitch on={paintedPreview} onChange={setPaintedPreview} t={t} />}
+          orderExtra={paintedPreview ? `, with the painted background (+RM ${addOnInfo.paintedHero.price})` : undefined}
+        />
+      )}
     </div>
+  );
+}
+
+/** Sample bar switch: preview the painted background add-on on the Essential sample. */
+function PaintedSwitch({ on, onChange, t }: { on: boolean; onChange: (on: boolean) => void; t: Labels }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="inline-flex items-center gap-2.5 text-[13.5px] tracking-[0.02em]">
+      <span className={`relative h-6 w-11 rounded-full transition ${on ? "bg-[#22a45a]" : "bg-black/20"}`}>
+        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[left] ${on ? "left-[22px]" : "left-0.5"}`} />
+      </span>
+      {fill(t.samplePainted, { price: addOnInfo.paintedHero.price })}
+    </button>
   );
 }
 
@@ -149,21 +173,25 @@ function SectionTitle({ children, icon }: { children: ReactNode; icon?: ReactNod
 function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean }) {
   const { groom, bride } = couple;
   const classic = hasPackage(couple, "classic");
+  const signature = hasPackage(couple, "signature");
+  // Classic "Hkakabo Razi" design: the painting with the couple in front, across the card.
+  const putaoCouple = classic && !signature && couple.paintedHero;
   const date = formatDate(couple.date, couple.language);
   const firstTime = couple.events[0]?.time;
   return (
     <section className="relative">
       <StripeBand />
+      {putaoCouple && <PutaoCoupleScene couple={couple} label={t.weddingOf} shown={shown} />}
       <div className="relative">
         {/* Essential: Hkakabo Razi behind the names, drawn, or painted with the add-on (Classic and up show the couple instead). */}
         {!classic && (couple.paintedHero ? <PutaoPainting /> : <PutaoDrawing />)}
         <div
-          className={`ww-col relative px-6 pb-14 text-center sm:px-12 ${classic ? "pt-12" : "[text-shadow:0_0_14px_var(--t-paper),0_0_4px_var(--t-paper)]"}`}
+          className={`ww-col relative px-6 pb-14 text-center sm:px-12 ${putaoCouple ? "pt-2" : classic ? "pt-12" : "[text-shadow:0_0_14px_var(--t-paper),0_0_4px_var(--t-paper)]"}`}
           style={classic ? undefined : { paddingTop: couple.paintedHero ? PAINTED_PEAK_SPACE : DRAWN_PEAK_SPACE }}
         >
           <Reveal>
-            <p className={`font-display text-[13px] uppercase tracking-[0.36em] ${classic ? "text-ink-soft" : "font-semibold text-ink"}`}>{t.weddingOf}</p>
-            {hasPackage(couple, "signature") ? <DepthScene couple={couple} shown={shown} /> : classic && <CoupleScene couple={couple} shown={shown} />}
+            {!putaoCouple && <p className={`font-display text-[13px] uppercase tracking-[0.36em] ${classic ? "text-ink-soft" : "font-semibold text-ink"}`}>{t.weddingOf}</p>}
+            {signature ? <DepthScene couple={couple} shown={shown} /> : classic && !putaoCouple && <CoupleScene couple={couple} shown={shown} />}
             <h1 className="mt-4 font-display font-medium italic leading-[0.95] text-ink">
               <span className="block text-[clamp(52px,15vw,78px)]">{groom.name}</span>
               <span className="my-1 block text-[clamp(34px,9vw,46px)] text-accent">&amp;</span>

@@ -60,10 +60,11 @@ const flakes = (() => {
   });
 })();
 
-export function PutaoPainting() {
-  const veil = `color-mix(in srgb, var(--t-paper) ${VEIL}%, transparent)`;
+/** `height` and `veil` are set differently by the Classic couple scene (PutaoCoupleScene.tsx). */
+export function PutaoPainting({ height = SCENE_HEIGHT, veil: veilPct = VEIL }: { height?: string; veil?: number } = {}) {
+  const veil = `color-mix(in srgb, var(--t-paper) ${veilPct}%, transparent)`;
   return (
-    <div aria-hidden="true" className="pz-scene pz-painted pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height: SCENE_HEIGHT, ["--pz-h" as string]: SCENE_HEIGHT }}>
+    <div aria-hidden="true" className="pz-scene pz-painted pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height, ["--pz-h" as string]: height }}>
       {/* phones get the tall painting, wider screens the wide one */}
       <picture>
         <source media={`(max-width: ${IMAGE.phoneMax}px)`} srcSet={`${IMAGE.tall.small} 640w, ${IMAGE.tall.large} 1024w`} sizes="100vw" />
@@ -80,7 +81,7 @@ export function PutaoPainting() {
       </picture>
 
       {/* the page colour behind the names, clear over the summit */}
-      <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, transparent 0%, transparent 30%, ${veil} 52%, ${veil} 100%)` }} />
+      <div className={`absolute inset-0 ${veilPct ? "" : "hidden"}`} style={{ background: `linear-gradient(to bottom, transparent 0%, transparent 30%, ${veil} 52%, ${veil} 100%)` }} />
 
       {/* mist drifting across the valley */}
       <div className="pz-mist absolute inset-x-[-10%] top-[48%] h-[22%] rounded-[50%] bg-white/45 blur-2xl" />
