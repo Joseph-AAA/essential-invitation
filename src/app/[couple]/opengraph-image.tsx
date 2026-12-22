@@ -107,51 +107,49 @@ export default async function Image({ params }: { params: Promise<{ couple: stri
   );
 
   const png = new ImageResponse(
-    (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", position: "relative", background: colors.paper, fontFamily: fonts.length ? "Cormorant" : undefined }}>
-        {backdrop && (
-          // eslint-disable-next-line @next/next/no-img-element -- rendered to a picture, not a page
-          <img src={backdrop} alt="" width={1200} height={630} style={{ position: "absolute", top: 0, left: 0, width: 1200, height: 630, objectFit: "cover" }} />
-        )}
-        {/* the page colour behind the text, so it stays readable over the picture */}
-        {backdrop && (
-          <div
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              width: 1200,
-              height: 630,
-              backgroundImage: withCouple
-                ? `linear-gradient(to right, ${rgba(colors.paper, 0.9)} 0%, ${rgba(colors.paper, 0.75)} 50%, ${rgba(colors.paper, 0)} 75%)`
-                : `linear-gradient(to bottom, ${rgba(colors.paper, 0)} 20%, ${rgba(colors.paper, 0.6)} 50%, ${rgba(colors.paper, 0.85)} 100%)`,
-            }}
-          />
-        )}
-        {band}
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", position: "relative", background: colors.paper, fontFamily: fonts.length ? "Cormorant" : undefined }}>
+      {backdrop && (
+        // eslint-disable-next-line @next/next/no-img-element -- rendered to a picture, not a page
+        <img src={backdrop} alt="" width={1200} height={630} style={{ position: "absolute", top: 0, left: 0, width: 1200, height: 630, objectFit: "cover" }} />
+      )}
+      {/* the page colour behind the text, so it stays readable over the picture */}
+      {backdrop && (
         <div
           style={{
-            flex: 1,
-            display: "flex",
-            position: "relative",
-            alignItems: withCouple ? "center" : "flex-end",
-            justifyContent: withCouple ? "space-between" : "center",
-            padding: withCouple ? "0 40px 0 80px" : "0 0 44px",
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: 1200,
+            height: 630,
+            backgroundImage: withCouple
+              ? `linear-gradient(to right, ${rgba(colors.paper, 0.9)} 0%, ${rgba(colors.paper, 0.75)} 50%, ${rgba(colors.paper, 0)} 75%)`
+              : `linear-gradient(to bottom, ${rgba(colors.paper, 0)} 20%, ${rgba(colors.paper, 0.6)} 50%, ${rgba(colors.paper, 0.85)} 100%)`,
           }}
-        >
-          {text}
-          {drawing && (
-            // eslint-disable-next-line @next/next/no-img-element -- rendered to a picture, not a page
-            <img src={drawing} alt="" height={layout === "couple" ? 500 : 520} style={{ height: layout === "couple" ? 500 : 520, marginTop: 30 }} />
-          )}
-        </div>
-        {!backdrop && band}
+        />
+      )}
+      {band}
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          position: "relative",
+          alignItems: withCouple ? "center" : "flex-end",
+          justifyContent: withCouple ? "space-between" : "center",
+          padding: withCouple ? "0 40px 0 80px" : "0 0 44px",
+        }}
+      >
+        {text}
+        {drawing && (
+          // eslint-disable-next-line @next/next/no-img-element -- rendered to a picture, not a page
+          <img src={drawing} alt="" height={layout === "couple" ? 500 : 520} style={{ height: layout === "couple" ? 500 : 520, marginTop: 30 }} />
+        )}
       </div>
-    ),
+      {!backdrop && band}
+    </div>,
     { ...size, fonts },
   );
   const jpeg = await sharp(Buffer.from(await png.arrayBuffer()))
-    .jpeg({ quality: 84, mozjpeg: true })
+    .jpeg({ quality: 84, mozjpeg: true, progressive: false }) // plain (baseline) JPEG: the most widely read
     .toBuffer();
   return new Response(new Uint8Array(jpeg), { headers: { "Content-Type": contentType } });
 }
