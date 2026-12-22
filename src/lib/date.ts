@@ -99,3 +99,20 @@ export function formatTime(time: string, lang: Language): string {
 export function localNum(n: number | string, lang: Language): string {
   return lang === "my" ? myNum(n) : String(n);
 }
+
+/** The month's title on the calendar card: "April 2027" / "၂၀၂၇ ဧပြီ" / "2027年4月" / "April 2027". */
+export function monthTitle(date: string, lang: Language): string {
+  const [y, m] = date.split("-").map(Number);
+  const d = formatDate(date, lang);
+  if (lang === "zh") return `${y}年${m}月`;
+  if (lang === "my") return `${d.year} ${d.month}`;
+  return `${d.month} ${d.year}`;
+}
+
+/** The calendar card's grid: blank cells before the 1st (weeks start on Sunday), then 1…last day. */
+export function monthGrid(date: string): (number | null)[] {
+  const [y, m] = date.split("-").map(Number);
+  const firstWeekday = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return [...Array<null>(firstWeekday).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+}

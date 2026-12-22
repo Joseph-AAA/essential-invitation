@@ -1,3 +1,5 @@
+import { DEFAULT_SNOW, Snowfall, seeded } from "./Snowfall";
+
 /**
  * Essential's hero background (drawn): Hkakabo Razi above Putao, the Lisu homeland in
  * northern Myanmar. (The painted version, an add-on, is PutaoPainting.tsx.) A soft painted look: snow faces lit from the morning sun,
@@ -33,16 +35,7 @@ const COLOURS = {
   sunGlow: "#fff3d6",
 };
 
-const SNOW = { count: 46, minSize: 2, maxSize: 5.5, minSeconds: 9, maxSeconds: 19 };
-
-/* A fixed pseudo-random sequence, so the server and the browser draw the same trees and flakes. */
-function seeded(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    return s / 4294967296;
-  };
-}
+const SNOW = { ...DEFAULT_SNOW, count: 46 };
 
 /** A forested ridge: the ridge line and pine trees along it. */
 function forest(ridge: (x: number) => number, seed: number, treeMin: number, treeMax: number, step: number) {
@@ -65,29 +58,26 @@ function forest(ridge: (x: number) => number, seed: number, treeMin: number, tre
 const farForest = forest((x) => 388 + 13 * Math.sin(x / 130) + 7 * Math.sin(x / 53 + 1), 7, 12, 24, 15);
 const nearForest = forest((x) => 455 + 15 * Math.sin(x / 170 + 2) + 7 * Math.sin(x / 61), 21, 22, 40, 22);
 
-const flakes = (() => {
-  const r = seeded(99);
-  return Array.from({ length: SNOW.count }, () => {
-    const size = SNOW.minSize + r() * (SNOW.maxSize - SNOW.minSize);
-    const seconds = SNOW.minSeconds + r() * (SNOW.maxSeconds - SNOW.minSeconds);
-    return {
-      left: `${(r() * 100).toFixed(2)}%`,
-      size: size.toFixed(1),
-      seconds: seconds.toFixed(1),
-      delay: (-r() * seconds).toFixed(1),
-      drift: `${Math.round(15 + r() * 45) * (r() > 0.5 ? 1 : -1)}px`,
-      opacity: (0.55 + r() * 0.4).toFixed(2),
-      blur: size > 4.6 ? "1px" : "0px",
-    };
-  });
-})();
+/**
+ * The mountain outlines (in a 1200 × 560 box), shared with the night scene
+ * at the closing (NightMountain.tsx).
+ */
+export const SHAPES = {
+  far: "M0 300 L70 268 L120 282 L190 240 L250 262 L330 230 L400 258 L470 236 L540 262 L700 250 L780 226 L850 250 L930 218 L1010 246 L1080 232 L1140 254 L1200 240 V560 H0 Z",
+  leftPeakLit: "M120 330 L215 205 L262 168 L300 196 L355 240 L420 300 L420 560 H120 Z",
+  leftPeakShade: "M262 168 L300 196 L355 240 L420 300 L420 560 L282 560 L292 300 L270 230 Z",
+  rightPeakLit: "M800 320 L880 215 L950 150 L1000 190 L1060 230 L1140 300 L1140 560 H800 Z",
+  rightPeakShade: "M950 150 L1000 190 L1060 230 L1140 300 L1140 560 L960 560 L968 300 L944 220 Z",
+  summitLit: "M0 330 L150 305 L230 292 L290 264 L340 240 L390 202 L430 190 L470 160 L505 118 L530 121 L560 95 L600 58 L612 120 L598 170 L620 230 L605 290 L615 560 H0 Z",
+  summitShade: "M600 58 L626 84 L660 104 L690 140 L722 150 L760 185 L800 196 L850 230 L900 250 L980 270 L1080 286 L1200 302 V560 H615 L605 290 L620 230 L598 170 L612 120 Z",
+};
 
 export function PutaoDrawing() {
   return (
     <div
       aria-hidden="true"
       className="pz-scene pointer-events-none absolute inset-x-0 top-0 overflow-hidden"
-      style={{ height: SCENE_HEIGHT, ["--pz-h" as string]: SCENE_HEIGHT, background: `linear-gradient(to bottom, ${COLOURS.skyTop}, var(--t-paper) 62%)` }}
+      style={{ height: SCENE_HEIGHT, background: `linear-gradient(to bottom, ${COLOURS.skyTop}, var(--t-paper) 62%)` }}
     >
       <svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
         <defs>
@@ -114,23 +104,23 @@ export function PutaoDrawing() {
 
         {/* far ranges in the haze */}
         <path
-          d="M0 300 L70 268 L120 282 L190 240 L250 262 L330 230 L400 258 L470 236 L540 262 L700 250 L780 226 L850 250 L930 218 L1010 246 L1080 232 L1140 254 L1200 240 V560 H0 Z"
+          d={SHAPES.far}
           style={{ fill: COLOURS.far }}
         />
 
         {/* side peaks */}
-        <path d="M120 330 L215 205 L262 168 L300 196 L355 240 L420 300 L420 560 H120 Z" style={{ fill: "url(#pz-lit)" }} opacity="0.75" />
-        <path d="M262 168 L300 196 L355 240 L420 300 L420 560 L282 560 L292 300 L270 230 Z" style={{ fill: COLOURS.sidePeakShade }} opacity="0.7" />
-        <path d="M800 320 L880 215 L950 150 L1000 190 L1060 230 L1140 300 L1140 560 H800 Z" style={{ fill: "url(#pz-lit)" }} opacity="0.75" />
-        <path d="M950 150 L1000 190 L1060 230 L1140 300 L1140 560 L960 560 L968 300 L944 220 Z" style={{ fill: COLOURS.sidePeakShade }} opacity="0.7" />
+        <path d={SHAPES.leftPeakLit} style={{ fill: "url(#pz-lit)" }} opacity="0.75" />
+        <path d={SHAPES.leftPeakShade} style={{ fill: COLOURS.sidePeakShade }} opacity="0.7" />
+        <path d={SHAPES.rightPeakLit} style={{ fill: "url(#pz-lit)" }} opacity="0.75" />
+        <path d={SHAPES.rightPeakShade} style={{ fill: COLOURS.sidePeakShade }} opacity="0.7" />
 
         {/* Hkakabo Razi: lit west face and shaded east face, split by the summit ridge */}
         <path
-          d="M0 330 L150 305 L230 292 L290 264 L340 240 L390 202 L430 190 L470 160 L505 118 L530 121 L560 95 L600 58 L612 120 L598 170 L620 230 L605 290 L615 560 H0 Z"
+          d={SHAPES.summitLit}
           style={{ fill: "url(#pz-lit)" }}
         />
         <path
-          d="M600 58 L626 84 L660 104 L690 140 L722 150 L760 185 L800 196 L850 230 L900 250 L980 270 L1080 286 L1200 302 V560 H615 L605 290 L620 230 L598 170 L612 120 Z"
+          d={SHAPES.summitShade}
           style={{ fill: "url(#pz-shade)" }}
         />
         {/* shaded gullies on the lit face, lit ribs on the shaded face */}
@@ -172,22 +162,7 @@ export function PutaoDrawing() {
       </svg>
 
       {/* falling snow */}
-      {flakes.map((f, i) => (
-        <span
-          key={i}
-          className="pz-snow"
-          style={{
-            left: f.left,
-            width: `${f.size}px`,
-            height: `${f.size}px`,
-            opacity: f.opacity,
-            filter: `blur(${f.blur})`,
-            animationDuration: `${f.seconds}s`,
-            animationDelay: `${f.delay}s`,
-            ["--pz-drift" as string]: f.drift,
-          }}
-        />
-      ))}
+      <Snowfall height={SCENE_HEIGHT} snow={SNOW} />
     </div>
   );
 }

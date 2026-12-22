@@ -4,6 +4,10 @@ import type { Couple } from "@/types";
 import type { Labels } from "@/i18n/labels";
 import { Pompom } from "@/motifs/lisu";
 import { SilverSeal } from "./Ornaments";
+import { DEFAULT_SNOW, Snowfall } from "./scenes/Snowfall";
+
+/** Snow on the cover: fewer, softer flakes than the mountain scenes. */
+const COVER_SNOW = { ...DEFAULT_SNOW, count: 34, maxSize: 4.5 };
 
 /** Offsets (in flap units) of the woven stripes that run along the flap's V edge, outermost first. */
 const FLAP_STRIPES = [5, 8.5, 12, 15.5, 19, 22.5];
@@ -31,7 +35,9 @@ export function Cover({
         phase === "opening" ? "is-opening" : phase === "leaving" ? "is-opening is-leaving" : ""
       }`}
     >
-      <p className="ww-cover-text font-display text-[13px] uppercase tracking-[0.4em] text-metal/90">{t.youAreInvited}</p>
+      {/* gentle snow over the woven cloth */}
+      <Snowfall height="100vh" snow={COVER_SNOW} seed={42} />
+      <p className="ww-cover-text relative font-display text-[13px] uppercase tracking-[0.4em] text-metal/90">{t.youAreInvited}</p>
       <p className="ww-cover-text mt-3 font-display text-[clamp(30px,9vw,40px)] italic leading-tight text-paper">
         {groom.name} <span className="text-[var(--m-gold,#e3ac2e)]">&amp;</span> {bride.name}
       </p>

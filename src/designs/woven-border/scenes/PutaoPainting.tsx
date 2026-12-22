@@ -1,3 +1,5 @@
+import { DEFAULT_SNOW, Snowfall } from "./Snowfall";
+
 /**
  * The painted hero background (`paintedHero: true` in the couple's file: the
  * +RM 50 add-on on Essential, or Classic's "Hkakabo Razi" design): a painting of Hkakabo Razi above a Lisu village
@@ -32,39 +34,13 @@ const SCENE_HEIGHT = `calc(${PEAK_SPACE} + 380px)`;
 /** 0–100: how much of the page colour lies over the painting behind the names. */
 const VEIL = 45;
 
-const SNOW = { on: true, count: 42, minSize: 2, maxSize: 5.5, minSeconds: 9, maxSeconds: 19 };
-
-/* A fixed pseudo-random sequence, so the server and the browser draw the same flakes. */
-function seeded(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    return s / 4294967296;
-  };
-}
-
-const flakes = (() => {
-  const r = seeded(99);
-  return Array.from({ length: SNOW.count }, () => {
-    const size = SNOW.minSize + r() * (SNOW.maxSize - SNOW.minSize);
-    const seconds = SNOW.minSeconds + r() * (SNOW.maxSeconds - SNOW.minSeconds);
-    return {
-      left: `${(r() * 100).toFixed(2)}%`,
-      size: size.toFixed(1),
-      seconds: seconds.toFixed(1),
-      delay: (-r() * seconds).toFixed(1),
-      drift: `${Math.round(15 + r() * 45) * (r() > 0.5 ? 1 : -1)}px`,
-      opacity: (0.6 + r() * 0.35).toFixed(2),
-      blur: size > 4.6 ? "1px" : "0px",
-    };
-  });
-})();
+const SNOW = { on: true, ...DEFAULT_SNOW };
 
 /** `height` and `veil` can be changed for other layouts. */
 export function PutaoPainting({ height = SCENE_HEIGHT, veil: veilPct = VEIL }: { height?: string; veil?: number } = {}) {
   const veil = `color-mix(in srgb, var(--t-paper) ${veilPct}%, transparent)`;
   return (
-    <div aria-hidden="true" className="pz-scene pz-painted pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height, ["--pz-h" as string]: height }}>
+    <div aria-hidden="true" className="pz-scene pz-painted pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height }}>
       {/* phones get the tall painting, wider screens the wide one */}
       <picture>
         <source media={`(max-width: ${IMAGE.phoneMax}px)`} srcSet={`${IMAGE.tall.small} 640w, ${IMAGE.tall.large} 1024w`} sizes="100vw" />
@@ -88,23 +64,7 @@ export function PutaoPainting({ height = SCENE_HEIGHT, veil: veilPct = VEIL }: {
       <div className="pz-mist pz-mist-slow absolute inset-x-[-10%] top-[66%] h-[18%] rounded-[50%] bg-white/40 blur-2xl" />
 
       {/* falling snow */}
-      {SNOW.on &&
-        flakes.map((f, i) => (
-          <span
-            key={i}
-            className="pz-snow"
-            style={{
-              left: f.left,
-              width: `${f.size}px`,
-              height: `${f.size}px`,
-              opacity: f.opacity,
-              filter: `blur(${f.blur})`,
-              animationDuration: `${f.seconds}s`,
-              animationDelay: `${f.delay}s`,
-              ["--pz-drift" as string]: f.drift,
-            }}
-          />
-        ))}
+      {SNOW.on && <Snowfall height={height} snow={SNOW} />}
     </div>
   );
 }

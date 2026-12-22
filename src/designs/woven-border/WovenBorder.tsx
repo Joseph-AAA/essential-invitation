@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Couple } from "@/types";
 import { fill, labels, type Labels } from "@/i18n/labels";
 import { formatDate, formatTime, localNum } from "@/lib/date";
-import { googleMapsEmbedUrl, googleMapsUrl, whatsappLink } from "@/lib/links";
+import { googleMapsEmbedUrl, googleMapsUrl, wazeUrl, whatsappLink } from "@/lib/links";
 import { MusicButton, PinIcon, Reveal, SampleBar, StudioCredit, WhatsAppIcon, useCountdown, useMusic } from "@/components/shared";
 import { Cover } from "./Cover";
 import { Basket, CrossedCrossbows, Lute, PompomGarland, SilverDiscRow } from "@/motifs/lisu";
@@ -20,6 +20,8 @@ import { StoryPage } from "./sections/StoryPage";
 import { DressCode } from "./sections/DressCode";
 import { DepthScene, askForTilt } from "./scenes/DepthScene";
 import { LanguageButton } from "./sections/LanguageButton";
+import { CalendarCard } from "./sections/CalendarCard";
+import { NightMountain } from "./scenes/NightMountain";
 import { PEAK_SPACE as DRAWN_PEAK_SPACE, PutaoDrawing } from "./scenes/PutaoDrawing";
 import { PEAK_SPACE as PAINTED_PEAK_SPACE, PutaoPainting } from "./scenes/PutaoPainting";
 
@@ -159,6 +161,20 @@ function PaintedSwitch({ on, onChange, t }: { on: boolean; onChange: (on: boolea
   );
 }
 
+/** Waze's smiling speech bubble, drawn simply. */
+function WazeIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5.2 16.6C3.6 15.2 3 13.4 3 11.5 3 7.4 6.9 4 11.8 4S20.5 7.4 20.5 11.5 16.8 19 12 19c-1 0-2-.1-2.9-.4" />
+      <circle cx="7.2" cy="18.6" r="1.6" />
+      <circle cx="13.4" cy="19.6" r="1.6" />
+      <circle cx="9.3" cy="10" r=".6" fill="currentColor" />
+      <circle cx="14.6" cy="10" r=".6" fill="currentColor" />
+      <path d="M9 13.3c1.6 1.4 4.3 1.4 5.9 0" />
+    </svg>
+  );
+}
+
 function SectionTitle({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
   return (
     <div className="text-center">
@@ -176,8 +192,6 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
   // Hkakabo Razi behind the names: drawn on Essential, painted with `paintedHero`
   // (the Essential add-on, or Classic's "Hkakabo Razi" design). Otherwise Classic shows the couple, Signature the 3D scene.
   const backdrop = signature ? null : couple.paintedHero ? "painted" : classic ? null : "drawn";
-  const date = formatDate(couple.date, couple.language);
-  const firstTime = couple.events[0]?.time;
   return (
     <section className="relative">
       <StripeBand />
@@ -217,16 +231,7 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
 
           <Reveal delay={0.15} className="mx-auto mt-9 max-w-md">
             {classic ? <SilverDiscRow className="mx-auto mb-5 h-6 w-auto" count={5} /> : <CrossedCrossbows className="mx-auto mb-3 h-24 w-auto" />}
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-ink">
-              <p className="border-y border-metal-deep/50 py-2 font-display text-[15px] uppercase tracking-[0.18em]">{date.weekday}</p>
-              <p className="font-display leading-none">
-                <span className="block text-[64px] font-medium text-accent">{date.day}</span>
-                <span className="mt-1 block text-[15px] uppercase tracking-[0.2em]">{date.month}</span>
-              </p>
-              <p className="border-y border-metal-deep/50 py-2 font-display text-[15px] uppercase tracking-[0.18em]">{date.year}</p>
-            </div>
-            {firstTime && <p className="mt-4 font-display text-[18px]">{formatTime(firstTime, couple.language)}</p>}
-            <p className="mt-1 font-display text-[18px] italic text-ink-soft">{couple.venue.name}</p>
+            <CalendarCard couple={couple} t={t} />
           </Reveal>
         </div>
       </div>
@@ -309,7 +314,9 @@ function Venue({ couple, t }: { couple: Couple; t: Labels }) {
             </span>
           ))}
         </address>
-        <div className="mt-6 overflow-hidden rounded-xl border-4 border-paper shadow-[0_10px_25px_-10px_rgb(0_0_0/0.4)]">
+        {/* the map in a woven-edged frame */}
+        <div className="mt-6 overflow-hidden rounded-2xl border border-metal-deep/30 bg-paper shadow-[0_16px_34px_-16px_rgb(0_0_0/0.45)]">
+          <StripeBand size="sm" />
           <iframe
             src={googleMapsEmbedUrl(venue, couple.language)}
             title={fill(t.mapTitle, { name: venue.name })}
@@ -318,7 +325,7 @@ function Venue({ couple, t }: { couple: Couple; t: Labels }) {
             className="block h-[260px] w-full border-0"
           />
         </div>
-        <p className="mt-6 text-center">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <a
             href={googleMapsUrl(venue)}
             target="_blank"
@@ -328,7 +335,16 @@ function Venue({ couple, t }: { couple: Couple; t: Labels }) {
           >
             <PinIcon /> {t.mapsButton}
           </a>
-        </p>
+          <a
+            href={wazeUrl(venue)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={fill(t.wazeButtonLabel, { name: venue.name })}
+            className="inline-flex items-center gap-2 rounded-full border border-ink/70 px-6 py-3 text-[14.5px] text-ink transition hover:bg-ink hover:text-paper"
+          >
+            <WazeIcon /> {t.wazeButton}
+          </a>
+        </div>
       </Reveal>
     </section>
   );
@@ -373,10 +389,12 @@ function Rsvp({ couple, t }: { couple: Couple; t: Labels }) {
 
 function Closing({ couple, t }: { couple: Couple; t: Labels }) {
   return (
-    <footer className="woven text-metal">
-      <StripeBand />
-      <PompomGarland className="mx-auto -mt-px block h-auto w-full max-w-[520px]" />
-      <div className="px-6 pb-10 pt-6 text-center">
+    <footer className="woven relative overflow-hidden text-metal">
+      {/* Hkakabo Razi at night, with stars and the moon */}
+      <NightMountain />
+      <StripeBand className="relative" />
+      <PompomGarland className="relative mx-auto -mt-px block h-auto w-full max-w-[520px]" />
+      <div className="relative px-6 pb-16 pt-6 text-center">
         <p className="font-display text-[18px] italic">{t.closing}</p>
         <p className="mt-2 font-display text-[40px] italic leading-tight text-paper">
           {couple.groom.name} <span className="text-[var(--m-gold,#e3ac2e)]">&amp;</span> {couple.bride.name}
