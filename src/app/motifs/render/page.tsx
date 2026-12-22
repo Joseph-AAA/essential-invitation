@@ -1,11 +1,14 @@
 import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
 import { themes, themeStyle, type ThemeId } from "@/themes";
-import { Basket, Crossbow, CrossedCrossbows, LisuCouple, Lute, Pompom, PompomGarland, SilverDisc, SilverDiscRow } from "@/motifs/lisu";
+import { Basket, Crossbow, CrossedCrossbows, LisuCouple, LisuCoupleArmInArm, LisuCoupleDance, LisuCoupleMusician, Lute, Pompom, PompomGarland, SilverDisc, SilverDiscRow } from "@/motifs/lisu";
 
 /** Every exportable drawing, by file name. Used by scripts/export-motifs.mjs. */
 const exportable: Record<string, ComponentType<{ className?: string }>> = {
   "lisu-couple": LisuCouple,
+  "lisu-couple-musician": LisuCoupleMusician,
+  "lisu-couple-arm-in-arm": LisuCoupleArmInArm,
+  "lisu-couple-dance": LisuCoupleDance,
   "lisu-crossbow": Crossbow,
   "lisu-crossed-crossbows": CrossedCrossbows,
   "lisu-lute": Lute,

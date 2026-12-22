@@ -14,6 +14,9 @@ const CHROME = process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Applic
 const SIZE = 2000;
 const drawings = [
   "lisu-couple",
+  "lisu-couple-musician",
+  "lisu-couple-arm-in-arm",
+  "lisu-couple-dance",
   "lisu-crossbow",
   "lisu-crossed-crossbows",
   "lisu-lute",

@@ -10,7 +10,10 @@ Each drawing comes in the three Lisu colour themes: `-wedding-blue`, `-festival`
 
 | File | Drawing |
 |---|---|
-| `lisu-couple-*` | Lisu bride and groom in wedding dress |
+| `lisu-couple-*` | Lisu bride and groom in wedding dress: he holds a crossbow, she a basket |
+| `lisu-couple-musician-*` | he plays the small lute, she holds the basket |
+| `lisu-couple-arm-in-arm-*` | arm in arm, she holds a small posy |
+| `lisu-couple-dance-*` | festival dance: hands joined high, pompoms swinging |
 | `lisu-crossbow-*` | Lisu crossbow |
 | `lisu-crossed-crossbows-*` | two crossbows crossed, like a crest |
 | `lisu-lute-*` | small three-string Lisu lute ("little guitar") |
