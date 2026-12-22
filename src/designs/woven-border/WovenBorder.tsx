@@ -1,0 +1,277 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { Couple } from "@/types";
+import { fill, labels, type Labels } from "@/i18n/labels";
+import { formatDate, formatTime, localNum } from "@/lib/date";
+import { googleMapsEmbedUrl, googleMapsUrl, whatsappLink } from "@/lib/links";
+import { MusicButton, PinIcon, Reveal, SampleBar, StudioCredit, WhatsAppIcon, useCountdown, useMusic } from "@/components/shared";
+import { Cover } from "./Cover";
+import { Beads, DiamondRow, StripeBand, SvgDefs } from "./Ornaments";
+
+type Phase = "closed" | "opening" | "leaving" | "open";
+
+/**
+ * Woven Border — a one-page invitation framed by woven stripe bands and
+ * silver beads. Opens from an envelope sealed with a silver disc.
+ */
+export function WovenBorder({ couple, designName, themeName }: { couple: Couple; designName: string; themeName: string }) {
+  const t = labels[couple.language];
+  const music = useMusic(couple.music);
+  const [phase, setPhase] = useState<Phase>("closed");
+
+  // Keep the page still behind the cover; then walk the opening through its steps.
+  useEffect(() => {
+    document.documentElement.style.overflow = phase === "open" ? "" : "hidden";
+    if (phase === "opening") {
+      const quick = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const id = window.setTimeout(() => setPhase("leaving"), quick ? 50 : 1900);
+      return () => window.clearTimeout(id);
+    }
+    if (phase === "leaving") {
+      const id = window.setTimeout(() => setPhase("open"), 800);
+      return () => window.clearTimeout(id);
+    }
+  }, [phase]);
+
+  const open = () => {
+    music.start();
+    window.scrollTo(0, 0);
+    setPhase("opening");
+  };
+
+  return (
+    <>
+      <SvgDefs />
+      {phase !== "open" && <Cover couple={couple} t={t} phase={phase} onOpen={open} />}
+      {music.enabled && phase === "open" && (
+        <MusicButton playing={music.playing} onToggle={music.toggle} t={t} className="border border-metal/40 bg-night/70 text-metal hover:bg-night" />
+      )}
+
+      <main className={`woven min-h-screen ${couple.sample ? "pb-20" : ""}`}>
+        <div className="mx-auto max-w-[620px] bg-paper text-ink shadow-[0_0_60px_rgb(0_0_0/0.5)]">
+          <Hero couple={couple} t={t} />
+          {couple.verse && <Verse verse={couple.verse} />}
+          <Countdown couple={couple} t={t} />
+          <Programme couple={couple} t={t} />
+          <Venue couple={couple} t={t} />
+          <Rsvp couple={couple} t={t} />
+          <Closing couple={couple} t={t} />
+        </div>
+      </main>
+
+      {couple.sample && phase === "open" && <SampleBar t={t} designName={designName} themeName={themeName} />}
+    </>
+  );
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="text-center">
+      <h2 className="font-display text-[30px] font-medium leading-tight text-ink">{children}</h2>
+      <DiamondRow count={5} className="mt-2.5" />
+    </div>
+  );
+}
+
+function Hero({ couple, t }: { couple: Couple; t: Labels }) {
+  const { groom, bride } = couple;
+  const date = formatDate(couple.date, couple.language);
+  const firstTime = couple.events[0]?.time;
+  return (
+    <section className="relative">
+      <StripeBand />
+      <div className="px-6 pb-14 pt-12 text-center sm:px-12">
+        <Reveal>
+          <p className="font-display text-[13px] uppercase tracking-[0.36em] text-ink-soft">{t.weddingOf}</p>
+          <h1 className="mt-4 font-display font-medium italic leading-[0.95] text-ink">
+            <span className="block text-[clamp(52px,15vw,78px)]">{groom.name}</span>
+            <span className="my-1 block text-[clamp(34px,9vw,46px)] text-accent">&amp;</span>
+            <span className="block text-[clamp(52px,15vw,78px)]">{bride.name}</span>
+          </h1>
+          <DiamondRow className="mt-6" />
+        </Reveal>
+
+        <Reveal delay={0.1} className="mt-8">
+          <p className="font-display text-[17px] italic text-ink-soft">{t.togetherWith}</p>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2 sm:gap-8">
+            {[
+              { p: groom, rel: t.sonOf },
+              { p: bride, rel: t.daughterOf },
+            ].map(({ p, rel }) => (
+              <div key={p.fullName}>
+                <p className="font-display text-[22px] font-semibold leading-tight">{p.fullName}</p>
+                {p.parents && <p className="mt-1 text-[14px] text-ink-soft">{fill(rel, { parents: p.parents })}</p>}
+              </div>
+            ))}
+          </div>
+          <p className="mx-auto mt-6 max-w-sm font-display text-[18px] leading-snug">{couple.invitationText || t.inviteYou}</p>
+        </Reveal>
+
+        <Reveal delay={0.15} className="mx-auto mt-9 max-w-md">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-ink">
+            <p className="border-y border-metal-deep/50 py-2 font-display text-[15px] uppercase tracking-[0.18em]">{date.weekday}</p>
+            <p className="font-display leading-none">
+              <span className="block text-[64px] font-medium text-accent">{date.day}</span>
+              <span className="mt-1 block text-[15px] uppercase tracking-[0.2em]">{date.month}</span>
+            </p>
+            <p className="border-y border-metal-deep/50 py-2 font-display text-[15px] uppercase tracking-[0.18em]">{date.year}</p>
+          </div>
+          {firstTime && <p className="mt-4 font-display text-[18px]">{formatTime(firstTime, couple.language)}</p>}
+          <p className="mt-1 font-display text-[18px] italic text-ink-soft">{couple.venue.name}</p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Verse({ verse }: { verse: NonNullable<Couple["verse"]> }) {
+  return (
+    <section className="px-8 pb-14 text-center">
+      <Reveal className="mx-auto max-w-md">
+        <Beads />
+        <p className="mt-6 font-display text-[19px] italic leading-relaxed text-ink">“{verse.text}”</p>
+        <p className="mt-3 text-[13px] uppercase tracking-[0.2em] text-ink-soft">{verse.reference}</p>
+      </Reveal>
+    </section>
+  );
+}
+
+function Countdown({ couple, t }: { couple: Couple; t: Labels }) {
+  const parts = useCountdown(couple);
+  const units = [
+    { key: "days", label: t.days },
+    { key: "hours", label: t.hours },
+    { key: "minutes", label: t.minutes },
+    { key: "seconds", label: t.seconds },
+  ] as const;
+  return (
+    <section aria-labelledby="countdown-heading" className="woven text-metal">
+      <StripeBand size="sm" />
+      <div className="px-5 py-12 text-center">
+        <h2 id="countdown-heading" className="font-display text-[14px] uppercase tracking-[0.32em]">
+          {parts?.isComplete ? t.countdownComplete : t.countdownHeading}
+        </h2>
+        <div className="mx-auto mt-6 grid max-w-sm grid-cols-4 gap-2.5" role="timer" aria-live="off">
+          {units.map(({ key, label }) => (
+            <div key={key} className="rounded-lg border border-metal/25 bg-night-soft/80 py-3">
+              <span className="block font-display text-[34px] font-medium leading-none tabular-nums text-paper">
+                {parts ? localNum(String(parts[key]).padStart(2, "0"), couple.language) : "--"}
+              </span>
+              <span className="mt-1.5 block text-[11.5px] uppercase tracking-[0.12em] text-metal/85">{label}</span>
+            </div>
+          ))}
+        </div>
+        {parts && !parts.isComplete && (
+          <p className="sr-only">{fill(t.countdownSummary, { days: parts.days, hours: parts.hours, minutes: parts.minutes })}</p>
+        )}
+      </div>
+      <StripeBand size="sm" />
+    </section>
+  );
+}
+
+function Programme({ couple, t }: { couple: Couple; t: Labels }) {
+  if (!couple.events.length) return null;
+  return (
+    <section className="px-6 py-14 sm:px-12">
+      <Reveal>
+        <SectionTitle>{t.programme}</SectionTitle>
+        <ol className="mx-auto mt-8 max-w-sm">
+          {couple.events.map((e, i) => (
+            <li key={e.title + e.time} className={`flex items-baseline gap-5 py-4 ${i ? "border-t border-dashed border-metal-deep/40" : ""}`}>
+              <span className="w-28 shrink-0 whitespace-nowrap text-right font-display text-[19px] font-semibold text-accent">{formatTime(e.time, couple.language)}</span>
+              <span className="font-display text-[20px]">{e.title}</span>
+            </li>
+          ))}
+        </ol>
+      </Reveal>
+    </section>
+  );
+}
+
+function Venue({ couple, t }: { couple: Couple; t: Labels }) {
+  const { venue } = couple;
+  return (
+    <section className="bg-paper-deep/60 px-6 py-14 sm:px-12">
+      <Reveal>
+        <SectionTitle>{t.venueHeading}</SectionTitle>
+        <address className="mt-6 text-center font-display text-[18px] not-italic leading-snug">
+          <span className="block text-[21px] font-semibold">{venue.name}</span>
+          {venue.address.map((l) => (
+            <span key={l} className="block text-ink-soft">
+              {l}
+            </span>
+          ))}
+        </address>
+        <div className="mt-6 overflow-hidden rounded-xl border-4 border-paper shadow-[0_10px_25px_-10px_rgb(0_0_0/0.4)]">
+          <iframe
+            src={googleMapsEmbedUrl(venue, couple.language)}
+            title={fill(t.mapTitle, { name: venue.name })}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="block h-[260px] w-full border-0"
+          />
+        </div>
+        <p className="mt-6 text-center">
+          <a
+            href={googleMapsUrl(venue)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={fill(t.mapsButtonLabel, { name: venue.name })}
+            className="inline-flex items-center gap-2 rounded-full border border-ink/70 px-6 py-3 text-[14.5px] text-ink transition hover:bg-ink hover:text-paper"
+          >
+            <PinIcon /> {t.mapsButton}
+          </a>
+        </p>
+      </Reveal>
+    </section>
+  );
+}
+
+function Rsvp({ couple, t }: { couple: Couple; t: Labels }) {
+  const [showNote, setShowNote] = useState(false);
+  const date = formatDate(couple.date, couple.language);
+  const message = fill(t.rsvpWhatsapp, { couple: `${couple.groom.name} & ${couple.bride.name}`, date: date.long });
+  const button = "inline-flex items-center gap-2.5 rounded-full bg-accent px-8 py-3.5 text-[15.5px] font-medium text-paper shadow-[0_12px_24px_-12px_var(--t-accent)] transition hover:bg-accent-deep";
+  return (
+    <section className="px-6 py-14 text-center sm:px-12">
+      <Reveal>
+        <SectionTitle>{t.rsvpHeading}</SectionTitle>
+        <p className="mx-auto mt-6 max-w-xs font-display text-[18px] leading-snug">{t.rsvpMessage}</p>
+        <div className="mt-7">
+          {couple.sample ? (
+            // The sample has no real couple to message: explain what the button does instead.
+            <button type="button" className={button} onClick={() => setShowNote(true)} aria-expanded={showNote}>
+              <WhatsAppIcon /> {t.rsvpButton}
+            </button>
+          ) : (
+            <a href={whatsappLink(couple.rsvp.whatsapp, message)} target="_blank" rel="noopener noreferrer" className={button}>
+              <WhatsAppIcon /> {t.rsvpButton}
+            </a>
+          )}
+        </div>
+        {showNote && <p className="mx-auto mt-4 max-w-xs rounded-lg bg-paper-deep px-4 py-3 text-[13.5px] text-ink-soft">{t.sampleRsvpNote}</p>}
+        {couple.rsvp.deadline && (
+          <p className="mt-5 text-[14px] italic text-ink-soft">{fill(t.rsvpBy, { date: formatDate(couple.rsvp.deadline, couple.language).long })}</p>
+        )}
+      </Reveal>
+    </section>
+  );
+}
+
+function Closing({ couple, t }: { couple: Couple; t: Labels }) {
+  return (
+    <footer className="woven text-metal">
+      <StripeBand />
+      <div className="px-6 pb-10 pt-12 text-center">
+        <p className="font-display text-[18px] italic">{t.closing}</p>
+        <p className="mt-2 font-display text-[40px] italic leading-tight text-paper">
+          {couple.groom.name} <span className="text-[var(--t-stripe-2)]">&amp;</span> {couple.bride.name}
+        </p>
+        <Beads className="mt-5" />
+        <StudioCredit t={t} className="mt-8 text-metal/75" />
+      </div>
+    </footer>
+  );
+}
