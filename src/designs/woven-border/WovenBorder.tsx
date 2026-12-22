@@ -15,6 +15,9 @@ import { DiamondRow, StripeBand, SvgDefs } from "./Ornaments";
 import { Gallery } from "./Gallery";
 import { RsvpForm } from "./RsvpForm";
 import { CoupleScene } from "./scenes/CoupleScene";
+import { MenuBar, PAGES, type PageId } from "./sections/MenuBar";
+import { StoryPage } from "./sections/StoryPage";
+import { DressCode } from "./sections/DressCode";
 import { DepthScene, askForTilt } from "./scenes/DepthScene";
 
 type Phase = "closed" | "opening" | "leaving" | "open";
@@ -59,6 +62,27 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
     }
   }, [phase]);
 
+  // Signature and up: separate pages with a menu bar (#story, #gallery, #rsvp in the address).
+  const withPages = hasPackage(couple, "signature");
+  const hasGallery = hasPackage(couple, "classic") && !!couple.gallery?.length;
+  const pages = PAGES.filter((p) => (p === "story" ? !!couple.story?.length : p === "gallery" ? hasGallery : true));
+  const [page, setPage] = useState<PageId>("home");
+  useEffect(() => {
+    if (!withPages) return;
+    const fromHash = () => {
+      const h = window.location.hash.slice(1) as PageId;
+      setPage(PAGES.includes(h) ? h : "home");
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, [withPages]);
+  const goTo = (p: PageId) => {
+    window.history.pushState(null, "", p === "home" ? window.location.pathname : `#${p}`);
+    setPage(p);
+    window.scrollTo({ top: 0 });
+  };
+
   const open = () => {
     music.start();
     if (hasPackage(couple, "signature")) askForTilt();
@@ -76,9 +100,13 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
           onClick={switchLanguage}
           lang={other}
           aria-label={labels[other].readIn}
-          className="fixed left-4 top-4 z-[60] inline-flex h-11 items-center gap-1.5 rounded-full border border-metal/40 bg-night/70 px-4 text-[14px] text-metal backdrop-blur transition hover:bg-night"
+          title={labels[other].readIn}
+          // With the Signature menu bar it is a round globe button (like the music button), so it fits beside the menu.
+          className={`fixed left-4 top-4 z-[60] inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-metal/40 bg-night/70 text-[14px] text-metal backdrop-blur transition hover:bg-night ${
+            withPages && phase === "open" ? "w-11" : "px-4"
+          }`}
         >
-          <GlobeIcon /> {labels[other].languageName}
+          <GlobeIcon /> {!(withPages && phase === "open") && labels[other].languageName}
         </button>
       )}
       {phase !== "open" && <Cover couple={couple} t={t} phase={phase} onOpen={open} />}
@@ -86,22 +114,29 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
 
       <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""}`}>
         <div className="mx-auto max-w-[620px] bg-paper text-ink shadow-[0_0_60px_rgb(0_0_0/0.5)]">
-          <Hero couple={couple} t={t} shown={phase === "leaving" || phase === "open"} />
-          {couple.verse && <Verse verse={couple.verse} />}
-          <Countdown couple={couple} t={t} />
-          <Programme couple={couple} t={t} />
-          {hasPackage(couple, "classic") && couple.gallery && couple.gallery.length > 0 && (
+          {withPages && <MenuBar page={page} onChange={goTo} t={t} pages={pages} />}
+          {(!withPages || page === "home") && (
+            <>
+              <Hero couple={couple} t={t} shown={phase === "leaving" || phase === "open"} />
+              {couple.verse && <Verse verse={couple.verse} />}
+              <Countdown couple={couple} t={t} />
+              <Programme couple={couple} t={t} />
+              {withPages && <DressCode couple={couple} t={t} title={(text) => <SectionTitle>{text}</SectionTitle>} />}
+            </>
+          )}
+          {withPages && page === "story" && <StoryPage couple={couple} t={t} />}
+          {hasGallery && (!withPages || page === "gallery") && (
             <section className="px-5 py-14 sm:px-10">
               <Reveal>
                 <SectionTitle>{t.galleryHeading}</SectionTitle>
                 <div className="mt-8">
-                  <Gallery photos={couple.gallery} t={t} />
+                  <Gallery photos={couple.gallery!} t={t} />
                 </div>
               </Reveal>
             </section>
           )}
-          <Venue couple={couple} t={t} />
-          <Rsvp couple={couple} t={t} />
+          {(!withPages || page === "home") && <Venue couple={couple} t={t} />}
+          {(!withPages || page === "rsvp") && <Rsvp couple={couple} t={t} />}
           <Closing couple={couple} t={t} />
         </div>
       </main>

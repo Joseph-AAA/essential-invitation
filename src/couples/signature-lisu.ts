@@ -34,10 +34,33 @@ export const signatureLisu: Couple = {
 
   rsvp: { whatsapp: "60169456639", deadline: "2027-04-03" },
 
+  // Signature: the Our Story page and the dress code (made-up story for the sample).
+  story: [
+    { title: "How We Met", date: "2019", text: "We met at a Lisu Christmas gathering in Kuala Lumpur, singing in the same choir.", image: "/couples/classic-lisu/gallery/couple-musician.svg" },
+    { title: "Growing Closer", date: "2021", text: "Sunday lunches after church turned into long walks and even longer phone calls.", image: "/couples/classic-lisu/gallery/couple-arm-in-arm.svg" },
+    { title: "The Proposal", date: "2026", text: "Abel asked at the New Year festival, between the dances, with both families nearby.", image: "/couples/classic-lisu/gallery/couple-dance.svg" },
+    { title: "Our Next Chapter", text: "Now we are ready to begin a new journey together as husband and wife, and we are so happy to have you be a part of it." },
+  ],
+  dressCode: {
+    colours: [
+      { name: "Lisu Blue", hex: "#9fb3e3" },
+      { name: "Festival Red", hex: "#c0262f" },
+      { name: "Silver White", hex: "#e8ebf2" },
+      { name: "Night Black", hex: "#1b2033" },
+    ],
+  },
+
   // Guests can switch to Burmese. (No verse in Burmese: the couple gives their own wording.)
   secondLanguage: {
     language: "my",
     events: ["မင်္ဂလာ အခမ်းအနား", "နေ့လယ်စာ ဧည့်ခံပွဲ"],
+    story: [
+      { title: "စတင်ဆုံစည်းခြင်း", text: "ကွာလာလမ်ပူရှိ လီဆူ ခရစ္စမတ်ပွဲတွင် ဓမ္မသီချင်းအဖွဲ့ တစ်ခုတည်း၌ အတူသီဆိုရင်း ဆုံတွေ့ခဲ့ကြပါသည်။" },
+      { title: "ပိုမိုနီးစပ်လာခြင်း", text: "ဝတ်ပြုပြီးနောက် တနင်္ဂနွေ နေ့လယ်စာများမှသည် လမ်းလျှောက်ခြင်းနှင့် ဖုန်းအကြာကြီး ပြောခြင်းများအထိ ဖြစ်လာပါသည်။" },
+      { title: "ထာဝရလက်တွဲရန် ဆုံးဖြတ်ခြင်း", text: "နှစ်သစ်ကူးပွဲတော်တွင် ကပြရင်းကြားမှ မိသားစုနှစ်ဖက်ရှေ့တွင် Abel က လက်ထပ်ခွင့် တောင်းခဲ့ပါသည်။" },
+      { title: "ဘဝစာမျက်နှာသစ်ဆီသို့", text: "ယခု ကျွန်ုပ်တို့သည် လင်မယားအဖြစ် ခရီးအသစ်ကို အတူတကွ စတင်ရန် အသင့်ဖြစ်ပြီး သင်ပါဝင်ပေးသည့်အတွက် အလွန်ဝမ်းမြောက်မိပါသည်။" },
+    ],
+    dressCode: { colours: ["လီဆူ အပြာ", "ပွဲတော် အနီ", "ငွေရောင် အဖြူ", "ညအနက်"] },
     verse: null,
   },
 

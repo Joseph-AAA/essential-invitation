@@ -83,6 +83,17 @@ const en = {
   galleryNext: "Next photo",
   languageName: "English",
   readIn: "Read in English",
+  // Signature and up: menu bar, Our Story, dress code (wording from the S&N site)
+  menuLabel: "Invitation sections",
+  navHome: "Home",
+  navStory: "Story",
+  navGallery: "Gallery",
+  navRsvp: "RSVP",
+  storyHeading: "Our Story",
+  storyJourneyOf: "The journey of {names}",
+  storyClosing: "From the first hello to a lifetime together, this is our love story.",
+  dressCodeHeading: "Dress code",
+  dressCodeMessage: "We would love our guests to celebrate with us in these colours.",
 };
 
 export type Labels = typeof en;
@@ -163,6 +174,16 @@ const my: Labels = {
   galleryNext: "နောက် ဓာတ်ပုံ",
   languageName: "မြန်မာ",
   readIn: "မြန်မာဘာသာဖြင့် ဖတ်ရန်",
+  menuLabel: "ဖိတ်စာ အပိုင်းများ",
+  navHome: "ပင်မ",
+  navStory: "ဇာတ်လမ်း",
+  navGallery: "ဓာတ်ပုံ",
+  navRsvp: "အကြောင်းပြန်",
+  storyHeading: "ကျွန်ုပ်တို့၏ အချစ်ဇာတ်လမ်း",
+  storyJourneyOf: "{names} တို့၏ အချစ်ခရီး",
+  storyClosing: "ပထမဆုံး နှုတ်ဆက်စကားလေးမှသည် ဘဝတစ်သက်တာ အတူလက်တွဲခြင်းဆီသို့...",
+  dressCodeHeading: "မင်္ဂလာပွဲ ဝတ်စားဆင်ယင်မှု",
+  dressCodeMessage: "ဤလှပသော အရောင်များဖြင့် ဧည့်သည်တော်များ ကျွန်ုပ်တို့နှင့်အတူ ဂုဏ်ပြုနိုင်ပါက ဝမ်းမြောက်မိပါမည်။",
 };
 
 export const labels: Record<Language, Labels> = { en, my };

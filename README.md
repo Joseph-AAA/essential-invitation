@@ -62,6 +62,7 @@ using that design (check with `npm run dev`, then push).
 | The envelope cover and opening | `src/designs/woven-border/Cover.tsx` (timings in `globals.css`, `ww-*`) |
 | Classic hero (couple under the arch) | `src/designs/woven-border/scenes/CoupleScene.tsx` |
 | Signature 3D-look hero | `src/designs/woven-border/scenes/DepthScene.tsx`: `MOTION` (how far / how smooth) and `DEPTH` (how much each layer moves) at the top; the sky, hills and flowers are small functions below |
+| Signature menu bar, Our Story, dress code | `src/designs/woven-border/sections/` (`MenuBar.tsx`: pages and icons; `StoryPage.tsx`; `DressCode.tsx`); the couple's `story` and `dressCode` in their file |
 | The woven arch edge | `src/designs/woven-border/scenes/WovenArch.tsx` (`bands`) |
 | RSVP form / gallery | `src/designs/woven-border/RsvpForm.tsx`, `Gallery.tsx` |
 | Stripes, diamonds, silver seal | `src/designs/woven-border/Ornaments.tsx` |

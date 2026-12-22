@@ -23,5 +23,10 @@ export function inLanguage(couple: Couple, lang: Language): Couple {
     venue: { ...couple.venue, ...s.venue },
     invitationText: s.invitationText ?? couple.invitationText,
     verse: s.verse === null ? undefined : (s.verse ?? couple.verse),
+    story: couple.story?.map((m, i) => ({ ...m, ...s.story?.[i] })),
+    dressCode: couple.dressCode && {
+      text: s.dressCode?.text ?? couple.dressCode.text,
+      colours: couple.dressCode.colours.map((c, i) => ({ ...c, name: s.dressCode?.colours?.[i] ?? c.name })),
+    },
   };
 }

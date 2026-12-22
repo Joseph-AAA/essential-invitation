@@ -77,6 +77,11 @@ export interface Couple {
    */
   gallery?: { src: string; alt: string; fit?: "cover" | "contain" }[];
 
+  /** Signature and up: the couple's story as milestones, on the "Our Story" page. `image` in public/couples/<slug>/. */
+  story?: { title: string; date?: string; text: string; image?: string }[];
+  /** Signature and up: the colours guests are asked to wear. */
+  dressCode?: { text?: string; colours: { name: string; hex: string }[] };
+
   /**
    * Classic and up: the invitation in a second language, with a switch button
    * for guests. Give the wording that changes; anything left out stays as in
@@ -92,6 +97,10 @@ export interface Couple {
     venue?: { name?: string; address?: string[] };
     invitationText?: string;
     verse?: { text: string; reference: string } | null;
+    /** Story milestones, in the same order as `story`. */
+    story?: { title?: string; date?: string; text?: string }[];
+    /** Dress code wording and colour names (same order as `dressCode.colours`). */
+    dressCode?: { text?: string; colours?: string[] };
   };
 
   /** Optional background music in public/couples/<slug>/. Starts when the guest opens the envelope. */
