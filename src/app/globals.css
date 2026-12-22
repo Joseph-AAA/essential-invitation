@@ -131,6 +131,12 @@ body {
 .pz-scene {
   mask-image: linear-gradient(to bottom, black 68%, transparent);
 }
+.pz-image { object-position: var(--pz-focus-wide); }
+/* Phones (tall painting): show the whole picture down to the village before fading. */
+@media (max-width: 767px) {
+  .pz-scene { mask-image: linear-gradient(to bottom, black 80%, transparent); }
+  .pz-image { object-position: var(--pz-focus-tall); }
+}
 /* One snowflake: falls the scene's height (--pz-h), drifting sideways (--pz-drift). */
 .pz-snow {
   position: absolute;

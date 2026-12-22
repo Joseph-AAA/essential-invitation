@@ -5,8 +5,9 @@
  * them readable, and the scene fades into the page at the bottom.
  *
  * Easy changes (all below):
- * - IMAGE: the painting (files in public/scenes/; the full-size original is in
- *   design-sources/). FOCUS: which part stays in view when the sides are cropped.
+ * - IMAGE: the paintings (files in public/scenes/; full-size originals in
+ *   design-sources/): a wide one for tablets and computers, a tall one for phones.
+ *   FOCUS: which part of each stays in view when it is cropped.
  * - PEAK_SPACE: how much of the mountain shows above the names.
  * - VEIL: how strongly the page colour lightens the painting behind the names.
  * - SNOW: falling snow on/off, how many flakes, their size and speed.
@@ -14,12 +15,13 @@
  */
 
 const IMAGE = {
-  small: "/scenes/putao-hkakabo-razi-960.webp",
-  large: "/scenes/putao-hkakabo-razi-1536.webp",
-  alt: "",
+  wide: { small: "/scenes/putao-hkakabo-razi-960.webp", large: "/scenes/putao-hkakabo-razi-1536.webp" },
+  tall: { small: "/scenes/putao-hkakabo-razi-portrait-640.webp", large: "/scenes/putao-hkakabo-razi-portrait-1024.webp" },
+  /** Below this width (phones) the tall painting is used. */
+  phoneMax: 767,
 };
-/** Keep the summit in view on narrow phones (x% y%). */
-const FOCUS = "46% 30%";
+/** Which part stays in view when cropped (x% y%). */
+const FOCUS = { wide: "46% 30%", tall: "50% 0%" };
 
 /** Space above the names, where the summit shows. */
 export const PEAK_SPACE = "clamp(190px, 38vw, 320px)";
@@ -61,16 +63,20 @@ export function PutaoScene() {
   const veil = `color-mix(in srgb, var(--t-paper) ${VEIL}%, transparent)`;
   return (
     <div aria-hidden="true" className="pz-scene pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height: SCENE_HEIGHT, ["--pz-h" as string]: SCENE_HEIGHT }}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- a plain, preloaded background picture */}
-      <img
-        src={IMAGE.large}
-        srcSet={`${IMAGE.small} 960w, ${IMAGE.large} 1536w`}
-        sizes="(min-width: 768px) 1040px, 100vw"
-        alt={IMAGE.alt}
-        fetchPriority="high"
-        className="absolute inset-0 h-full w-full object-cover"
-        style={{ objectPosition: FOCUS }}
-      />
+      {/* phones get the tall painting, wider screens the wide one */}
+      <picture>
+        <source media={`(max-width: ${IMAGE.phoneMax}px)`} srcSet={`${IMAGE.tall.small} 640w, ${IMAGE.tall.large} 1024w`} sizes="100vw" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- a plain background picture */}
+        <img
+          src={IMAGE.wide.large}
+          srcSet={`${IMAGE.wide.small} 960w, ${IMAGE.wide.large} 1536w`}
+          sizes="1040px"
+          alt=""
+          fetchPriority="high"
+          className="pz-image absolute inset-0 h-full w-full object-cover"
+          style={{ ["--pz-focus-wide" as string]: FOCUS.wide, ["--pz-focus-tall" as string]: FOCUS.tall }}
+        />
+      </picture>
 
       {/* the page colour behind the names, clear over the summit */}
       <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, transparent 0%, transparent 30%, ${veil} 52%, ${veil} 100%)` }} />
