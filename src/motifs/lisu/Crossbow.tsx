@@ -20,10 +20,14 @@ export function CrossbowShape() {
       <path d="M74 38H86L88 150Q89 172 80 194 71 172 72 150Z" fill="url(#lisu-wood)" stroke={C.woodDark} strokeWidth="1" />
       <path d="M80 46V150" stroke={C.woodDark} strokeWidth="1" opacity=".45" />
       <path d="M88 118q9 4 6 15" fill="none" stroke={C.woodDark} strokeWidth="3.2" strokeLinecap="round" />
-      {/* arrow */}
+      {/* arrow: two feather vanes either side of the shaft at the tail, the shaft
+          running through the middle, a nock on the string, a silver head */}
+      <path d="M79 70 73 79 73 91 79 86Z" fill={C.accent} />
+      <path d="M81 70 87 79 87 91 81 86Z" fill={C.accent} />
+      <path d="M78 74 74.5 80M78 78 74.5 84M78 82 74.5 88M82 74 85.5 80M82 78 85.5 84M82 82 85.5 88" stroke="#000" strokeOpacity=".18" strokeWidth=".6" />
       <path d="M80 10V92" stroke={C.shaft} strokeWidth="2.2" />
+      <path d="M78.6 91H81.4V95H78.6Z" fill={C.woodDark} />
       <path d="M80 0 85.5 13 80 10 74.5 13Z" fill="url(#lisu-silver)" stroke={C.metalDeep} strokeWidth=".6" />
-      <path d="M80 78 73 91 80 88ZM80 78 87 91 80 88Z" fill={C.accent} />
       {/* cord binding */}
       <rect x="71" y="43" width="18" height="3.4" rx="1" fill={C.accent} />
       <rect x="71" y="48" width="18" height="3" rx="1" fill={C.night} />
