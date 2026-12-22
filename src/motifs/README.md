@@ -37,6 +37,7 @@ when they are not (`types.ts`):
 | `Basket` | woven rattan basket with red strap, filled with white flowers (`flowers={false}` for empty) |
 | `SilverDisc`, `SilverDiscRow` | the silver discs on the women's vest; a row of them with beads |
 | `Pompom`, `PompomGarland` | woollen pompoms (`color`), a garland of them (`count`, `colors`) |
+| `LisuCouple` | bride and groom in today's Lisu wedding dress, shaded (draft, for Classic and up; preview at `/motifs/couple`) |
 
 `npm run dev`, then open `/motifs` to see every drawing in every theme.
 

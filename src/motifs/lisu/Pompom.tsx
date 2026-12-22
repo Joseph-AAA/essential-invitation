@@ -2,7 +2,7 @@ import type { MotifProps } from "../types";
 import { C } from "../types";
 
 /** Drawn inside an SVG: one woollen pompom centred on (x, y): a ring of soft tufts round a ball, lit from the top left. */
-function Ball({ x, y, r, color }: { x: number; y: number; r: number; color: string }) {
+export function PompomBall({ x, y, r, color }: { x: number; y: number; r: number; color: string }) {
   return (
     <g>
       {Array.from({ length: 16 }, (_, i) => {
@@ -21,7 +21,7 @@ function Ball({ x, y, r, color }: { x: number; y: number; r: number; color: stri
 export function Pompom({ className, title, color = C.accent }: MotifProps & { color?: string }) {
   return (
     <svg viewBox="0 0 30 30" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
-      <Ball x={15} y={15} r={10.5} color={color} />
+      <PompomBall x={15} y={15} r={10.5} color={color} />
     </svg>
   );
 }
@@ -49,7 +49,7 @@ export function PompomGarland({
         return (
           <g key={i}>
             <path d={`M${x} ${y}V${y + drop}`} stroke={C.metalDeep} strokeWidth="1" />
-            <Ball x={x} y={y + drop + 7} r={7} color={colors[i % colors.length]} />
+            <PompomBall x={x} y={y + drop + 7} r={7} color={colors[i % colors.length]} />
           </g>
         );
       })}

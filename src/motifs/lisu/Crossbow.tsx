@@ -5,7 +5,8 @@ import { C } from "../types";
  * The Lisu crossbow: bamboo bow, wooden stock, cocked string, an arrow
  * with a silver head, a red-and-black cord binding and a hanging pompom.
  */
-function CrossbowShape() {
+/** The crossbow drawn inside another SVG (160 × 200 units; needs <CrossbowDefs /> in the same SVG). */
+export function CrossbowShape() {
   return (
     <g>
       {/* bow arms */}
@@ -35,7 +36,8 @@ function CrossbowShape() {
   );
 }
 
-function Defs() {
+/** Gradients the crossbow uses. */
+export function CrossbowDefs() {
   return (
     <defs>
       <linearGradient id="lisu-wood" x1="0" x2="1">
@@ -56,7 +58,7 @@ function Defs() {
 export function Crossbow({ className, title }: MotifProps) {
   return (
     <svg viewBox="0 0 160 200" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
-      <Defs />
+      <CrossbowDefs />
       <CrossbowShape />
     </svg>
   );
@@ -66,7 +68,7 @@ export function Crossbow({ className, title }: MotifProps) {
 export function CrossedCrossbows({ className, title }: MotifProps) {
   return (
     <svg viewBox="0 0 280 210" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
-      <Defs />
+      <CrossbowDefs />
       <g transform="translate(140 108) rotate(-32) translate(-80 -100)">
         <CrossbowShape />
       </g>
