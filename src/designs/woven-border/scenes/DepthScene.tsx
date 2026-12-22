@@ -132,7 +132,7 @@ export function DepthScene({ couple, shown }: { couple: Couple; shown: boolean }
   const ref = useRef<HTMLDivElement>(null);
   useDepthMotion(ref);
   return (
-    <div ref={ref} className={`ww-scene relative mx-auto mt-5 aspect-[4/5] w-[min(92%,400px)] ${shown ? "is-shown" : ""}`}>
+    <div ref={ref} className={`ww-scene relative mx-auto mt-5 aspect-[4/5] w-[min(92%,400px)] md:w-[500px] ${shown ? "is-shown" : ""}`}>
       {/* the window: sky, sun and hills seen through the woven arch */}
       <WovenArch className="absolute inset-x-[6%] bottom-[6%] top-[6%] drop-shadow-[0_16px_18px_rgb(0_0_0/0.22)]">
         {/* layers are bigger than the window, so moving never shows an edge */}

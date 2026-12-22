@@ -124,3 +124,11 @@ body {
   .reveal { opacity: 1; transform: none; }
   .ww-scene .ww-couple { opacity: 1; translate: none; scale: none; }
 }
+
+/* Woven Border: the content column. On wide screens (tablet, computer) the page's
+   backgrounds and stripe bands run edge to edge, and the content stays this wide. */
+.ww-col {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}

@@ -12,7 +12,7 @@ import { ArchGlow, WovenArch } from "./WovenArch";
  */
 export function CoupleScene({ couple, shown }: { couple: Couple; shown: boolean }) {
   return (
-    <div className={`ww-scene relative mx-auto mt-5 w-[min(86%,360px)] ${shown ? "is-shown" : ""}`}>
+    <div className={`ww-scene relative mx-auto mt-5 w-[min(86%,360px)] md:w-[440px] ${shown ? "is-shown" : ""}`}>
       <WovenArch className="absolute inset-x-[5%] bottom-[3.5%] top-[7%]">
         <ArchGlow />
       </WovenArch>

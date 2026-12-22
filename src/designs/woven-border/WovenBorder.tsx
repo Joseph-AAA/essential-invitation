@@ -99,7 +99,8 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
       {music.enabled && phase === "open" && <MusicButton playing={music.playing} onToggle={music.toggle} t={t} className="border border-metal/40 bg-night/70 text-metal hover:bg-night" />}
 
       <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""}`}>
-        <div className="mx-auto max-w-[620px] bg-paper text-ink shadow-[0_0_60px_rgb(0_0_0/0.5)]">
+        {/* Full width: backgrounds and bands run edge to edge; content sits in .ww-col (globals.css). */}
+        <div className="bg-paper text-ink">
           {withPages && <MenuBar page={page} onChange={goTo} t={t} pages={pages} />}
           {(!withPages || page === "home") && (
             <>
@@ -113,7 +114,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
           {withPages && page === "story" && <StoryPage couple={couple} t={t} />}
           {hasGallery && (!withPages || page === "gallery") && (
             <section className="px-5 py-14 sm:px-10">
-              <Reveal>
+              <Reveal className="ww-col">
                 <SectionTitle>{t.galleryHeading}</SectionTitle>
                 <div className="mt-8">
                   <Gallery photos={couple.gallery!} t={t} />
@@ -150,7 +151,7 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
   return (
     <section className="relative">
       <StripeBand />
-      <div className="px-6 pb-14 pt-12 text-center sm:px-12">
+      <div className="ww-col px-6 pb-14 pt-12 text-center sm:px-12">
         <Reveal>
           <p className="font-display text-[13px] uppercase tracking-[0.36em] text-ink-soft">{t.weddingOf}</p>
           {hasPackage(couple, "signature") ? <DepthScene couple={couple} shown={shown} /> : classic && <CoupleScene couple={couple} shown={shown} />}
@@ -261,7 +262,7 @@ function Venue({ couple, t }: { couple: Couple; t: Labels }) {
   const { venue } = couple;
   return (
     <section className="bg-paper-deep/60 px-6 py-14 sm:px-12">
-      <Reveal>
+      <Reveal className="ww-col">
         <SectionTitle>{t.venueHeading}</SectionTitle>
         <address className="mt-6 text-center font-display text-[18px] not-italic leading-snug">
           <span className="block text-[21px] font-semibold">{venue.name}</span>
