@@ -1,6 +1,6 @@
 /**
- * The painted hero background (an add-on: +RM 50 on Essential; set
- * `paintedHero: true` in the couple's file): a painting of Hkakabo Razi above a Lisu village
+ * The painted hero background (`paintedHero: true` in the couple's file: the
+ * +RM 50 add-on on Essential, or Classic's "Hkakabo Razi" design): a painting of Hkakabo Razi above a Lisu village
  * near Putao, northern Myanmar, with drifting mist and falling snow on top.
  * The names sit over the lower part, so a soft veil of the page colour keeps
  * them readable, and the scene fades into the page at the bottom.
@@ -60,7 +60,7 @@ const flakes = (() => {
   });
 })();
 
-/** `height` and `veil` are set differently by the Classic couple scene (PutaoCoupleScene.tsx). */
+/** `height` and `veil` can be changed for other layouts. */
 export function PutaoPainting({ height = SCENE_HEIGHT, veil: veilPct = VEIL }: { height?: string; veil?: number } = {}) {
   const veil = `color-mix(in srgb, var(--t-paper) ${veilPct}%, transparent)`;
   return (

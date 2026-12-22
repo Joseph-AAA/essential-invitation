@@ -2,7 +2,7 @@ import type { Couple } from "@/types";
 
 /**
  * The studio's second Classic sample, "Hkakabo Razi": the painting of Hkakabo Razi above a
- * Lisu village, with the drawn couple standing on the meadow (`paintedHero: true`).
+ * Lisu village behind the names (`paintedHero: true`), instead of the drawn couple.
  * Visitors can switch between the three Lisu themes.
  * The couple is made up; the venue is a real hall so the map works.
  */
@@ -12,7 +12,6 @@ export const classicPutao: Couple = {
   theme: "lisu-wedding-blue",
   language: "en",
   package: "classic",
-  pose: "arm-in-arm",
   paintedHero: true,
   sample: true,
 

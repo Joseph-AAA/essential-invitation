@@ -22,7 +22,6 @@ import { DepthScene, askForTilt } from "./scenes/DepthScene";
 import { LanguageButton } from "./sections/LanguageButton";
 import { PEAK_SPACE as DRAWN_PEAK_SPACE, PutaoDrawing } from "./scenes/PutaoDrawing";
 import { PEAK_SPACE as PAINTED_PEAK_SPACE, PutaoPainting } from "./scenes/PutaoPainting";
-import { PutaoCoupleScene } from "./scenes/PutaoCoupleScene";
 
 type Phase = "closed" | "opening" | "leaving" | "open";
 
@@ -174,24 +173,24 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
   const { groom, bride } = couple;
   const classic = hasPackage(couple, "classic");
   const signature = hasPackage(couple, "signature");
-  // Classic "Hkakabo Razi" design: the painting with the couple in front, across the card.
-  const putaoCouple = classic && !signature && couple.paintedHero;
+  // Hkakabo Razi behind the names: drawn on Essential, painted with `paintedHero`
+  // (the Essential add-on, or Classic's "Hkakabo Razi" design). Otherwise Classic shows the couple, Signature the 3D scene.
+  const backdrop = signature ? null : couple.paintedHero ? "painted" : classic ? null : "drawn";
   const date = formatDate(couple.date, couple.language);
   const firstTime = couple.events[0]?.time;
   return (
     <section className="relative">
       <StripeBand />
-      {putaoCouple && <PutaoCoupleScene couple={couple} label={t.weddingOf} shown={shown} />}
       <div className="relative">
-        {/* Essential: Hkakabo Razi behind the names, drawn, or painted with the add-on (Classic and up show the couple instead). */}
-        {!classic && (couple.paintedHero ? <PutaoPainting /> : <PutaoDrawing />)}
+        {backdrop === "painted" && <PutaoPainting />}
+        {backdrop === "drawn" && <PutaoDrawing />}
         <div
-          className={`ww-col relative px-6 pb-14 text-center sm:px-12 ${putaoCouple ? "pt-2" : classic ? "pt-12" : "[text-shadow:0_0_14px_var(--t-paper),0_0_4px_var(--t-paper)]"}`}
-          style={classic ? undefined : { paddingTop: couple.paintedHero ? PAINTED_PEAK_SPACE : DRAWN_PEAK_SPACE }}
+          className={`ww-col relative px-6 pb-14 text-center sm:px-12 ${backdrop ? "[text-shadow:0_0_14px_var(--t-paper),0_0_4px_var(--t-paper)]" : "pt-12"}`}
+          style={backdrop ? { paddingTop: backdrop === "painted" ? PAINTED_PEAK_SPACE : DRAWN_PEAK_SPACE } : undefined}
         >
           <Reveal>
-            {!putaoCouple && <p className={`font-display text-[13px] uppercase tracking-[0.36em] ${classic ? "text-ink-soft" : "font-semibold text-ink"}`}>{t.weddingOf}</p>}
-            {signature ? <DepthScene couple={couple} shown={shown} /> : classic && !putaoCouple && <CoupleScene couple={couple} shown={shown} />}
+            <p className={`font-display text-[13px] uppercase tracking-[0.36em] ${backdrop ? "font-semibold text-ink" : "text-ink-soft"}`}>{t.weddingOf}</p>
+            {signature ? <DepthScene couple={couple} shown={shown} /> : classic && !backdrop && <CoupleScene couple={couple} shown={shown} />}
             <h1 className="mt-4 font-display font-medium italic leading-[0.95] text-ink">
               <span className="block text-[clamp(52px,15vw,78px)]">{groom.name}</span>
               <span className="my-1 block text-[clamp(34px,9vw,46px)] text-accent">&amp;</span>

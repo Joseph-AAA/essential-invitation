@@ -137,12 +137,6 @@ body {
   .pz-painted { mask-image: linear-gradient(to bottom, black 80%, transparent); }
   .pz-image { object-position: var(--pz-focus-tall); }
 }
-/* Classic "Hkakabo Razi": the couple stands near the bottom, so fade only the last strip. */
-.pz-couple-scene .pz-scene { mask-image: linear-gradient(to bottom, black 90%, transparent); }
-.pz-couple { bottom: var(--pz-feet-wide); }
-@media (max-width: 767px) {
-  .pz-couple { bottom: var(--pz-feet-tall); }
-}
 /* One snowflake: falls the scene's height (--pz-h), drifting sideways (--pz-drift). */
 .pz-snow {
   position: absolute;
