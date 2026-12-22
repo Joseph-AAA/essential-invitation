@@ -99,8 +99,9 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
       {music.enabled && phase === "open" && <MusicButton playing={music.playing} onToggle={music.toggle} t={t} className="border border-metal/40 bg-night/70 text-metal hover:bg-night" />}
 
       <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""}`}>
-        {/* Full width: backgrounds and bands run edge to edge; content sits in .ww-col (globals.css). */}
-        <div className="bg-paper text-ink">
+        {/* The invitation card: full width on phones, framed by the woven background on wider
+            screens (.ww-card in globals.css); the content sits in .ww-col. */}
+        <div className="ww-card bg-paper text-ink">
           {withPages && <MenuBar page={page} onChange={goTo} t={t} pages={pages} />}
           {(!withPages || page === "home") && (
             <>

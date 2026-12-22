@@ -125,8 +125,21 @@ body {
   .ww-scene .ww-couple { opacity: 1; translate: none; scale: none; }
 }
 
-/* Woven Border: the content column. On wide screens (tablet, computer) the page's
-   backgrounds and stripe bands run edge to edge, and the content stays this wide. */
+/* Woven Border: the invitation card. Phones: full width. Tablets and up: a woven border
+   shows on both sides (--ww-gap), and the card grows up to --ww-card-max wide. */
+.ww-card {
+  --ww-gap: 32px;
+  --ww-card-max: 1040px;
+}
+@media (min-width: 768px) {
+  .ww-card {
+    width: min(100% - 2 * var(--ww-gap), var(--ww-card-max));
+    margin-inline: auto;
+    box-shadow: 0 0 60px rgb(0 0 0 / 0.5);
+  }
+}
+
+/* Woven Border: the content column inside the card; text, form, gallery and map stay this wide. */
 .ww-col {
   width: 100%;
   max-width: 720px;
