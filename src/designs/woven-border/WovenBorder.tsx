@@ -10,6 +10,8 @@ import { Cover } from "./Cover";
 import { Basket, CrossedCrossbows, LisuCouple, Lute, PompomGarland, SilverDiscRow } from "@/motifs/lisu";
 import { hasPackage, packageInfo, packageOf } from "@/lib/packages";
 import { DiamondRow, StripeBand, SvgDefs } from "./Ornaments";
+import { Gallery } from "./Gallery";
+import { RsvpForm } from "./RsvpForm";
 
 type Phase = "closed" | "opening" | "leaving" | "open";
 
@@ -47,9 +49,7 @@ export function WovenBorder({ couple, designName }: { couple: Couple; designName
     <>
       <SvgDefs />
       {phase !== "open" && <Cover couple={couple} t={t} phase={phase} onOpen={open} />}
-      {music.enabled && phase === "open" && (
-        <MusicButton playing={music.playing} onToggle={music.toggle} t={t} className="border border-metal/40 bg-night/70 text-metal hover:bg-night" />
-      )}
+      {music.enabled && phase === "open" && <MusicButton playing={music.playing} onToggle={music.toggle} t={t} className="border border-metal/40 bg-night/70 text-metal hover:bg-night" />}
 
       <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""}`}>
         <div className="mx-auto max-w-[620px] bg-paper text-ink shadow-[0_0_60px_rgb(0_0_0/0.5)]">
@@ -57,6 +57,16 @@ export function WovenBorder({ couple, designName }: { couple: Couple; designName
           {couple.verse && <Verse verse={couple.verse} />}
           <Countdown couple={couple} t={t} />
           <Programme couple={couple} t={t} />
+          {hasPackage(couple, "classic") && couple.gallery && couple.gallery.length > 0 && (
+            <section className="px-5 py-14 sm:px-10">
+              <Reveal>
+                <SectionTitle>{t.galleryHeading}</SectionTitle>
+                <div className="mt-8">
+                  <Gallery photos={couple.gallery} t={t} />
+                </div>
+              </Reveal>
+            </section>
+          )}
           <Venue couple={couple} t={t} />
           <Rsvp couple={couple} t={t} />
           <Closing couple={couple} t={t} />
@@ -194,16 +204,12 @@ function Countdown({ couple, t }: { couple: Couple; t: Labels }) {
         <div className="mx-auto mt-6 grid max-w-sm grid-cols-4 gap-2.5" role="timer" aria-live="off">
           {units.map(({ key, label }) => (
             <div key={key} className="rounded-lg border border-metal/25 bg-night-soft/80 py-3">
-              <span className="block font-display text-[34px] font-medium leading-none tabular-nums text-paper">
-                {parts ? localNum(String(parts[key]).padStart(2, "0"), couple.language) : "--"}
-              </span>
+              <span className="block font-display text-[34px] font-medium leading-none tabular-nums text-paper">{parts ? localNum(String(parts[key]).padStart(2, "0"), couple.language) : "--"}</span>
               <span className="mt-1.5 block text-[11.5px] uppercase tracking-[0.12em] text-metal/85">{label}</span>
             </div>
           ))}
         </div>
-        {parts && !parts.isComplete && (
-          <p className="sr-only">{fill(t.countdownSummary, { days: parts.days, hours: parts.hours, minutes: parts.minutes })}</p>
-        )}
+        {parts && !parts.isComplete && <p className="sr-only">{fill(t.countdownSummary, { days: parts.days, hours: parts.hours, minutes: parts.minutes })}</p>}
       </div>
       <StripeBand size="sm" />
     </section>
@@ -277,23 +283,29 @@ function Rsvp({ couple, t }: { couple: Couple; t: Labels }) {
     <section className="px-6 py-14 text-center sm:px-12">
       <Reveal>
         <SectionTitle icon={<Basket className="mx-auto mb-3 h-24 w-auto" />}>{t.rsvpHeading}</SectionTitle>
-        <p className="mx-auto mt-6 max-w-xs font-display text-[18px] leading-snug">{t.rsvpMessage}</p>
-        <div className="mt-7">
-          {couple.sample ? (
-            // The sample has no real couple to message: explain what the button does instead.
-            <button type="button" className={button} onClick={() => setShowNote(true)} aria-expanded={showNote}>
-              <WhatsAppIcon /> {t.rsvpButton}
-            </button>
-          ) : (
-            <a href={whatsappLink(couple.rsvp.whatsapp, message)} target="_blank" rel="noopener noreferrer" className={button}>
-              <WhatsAppIcon /> {t.rsvpButton}
-            </a>
-          )}
-        </div>
-        {showNote && <p className="mx-auto mt-4 max-w-xs rounded-lg bg-paper-deep px-4 py-3 text-[13.5px] text-ink-soft">{t.sampleRsvpNote}</p>}
-        {couple.rsvp.deadline && (
-          <p className="mt-5 text-[14px] italic text-ink-soft">{fill(t.rsvpBy, { date: formatDate(couple.rsvp.deadline, couple.language).long })}</p>
+        {hasPackage(couple, "classic") ? (
+          <div className="mt-8">
+            <RsvpForm slug={couple.slug} t={t} whatsappHref={couple.sample ? undefined : whatsappLink(couple.rsvp.whatsapp, message)} />
+          </div>
+        ) : (
+          <>
+            <p className="mx-auto mt-6 max-w-xs font-display text-[18px] leading-snug">{t.rsvpMessage}</p>
+            <div className="mt-7">
+              {couple.sample ? (
+                // The sample has no real couple to message: explain what the button does instead.
+                <button type="button" className={button} onClick={() => setShowNote(true)} aria-expanded={showNote}>
+                  <WhatsAppIcon /> {t.rsvpButton}
+                </button>
+              ) : (
+                <a href={whatsappLink(couple.rsvp.whatsapp, message)} target="_blank" rel="noopener noreferrer" className={button}>
+                  <WhatsAppIcon /> {t.rsvpButton}
+                </a>
+              )}
+            </div>
+            {showNote && <p className="mx-auto mt-4 max-w-xs rounded-lg bg-paper-deep px-4 py-3 text-[13.5px] text-ink-soft">{t.sampleRsvpNote}</p>}
+          </>
         )}
+        {couple.rsvp.deadline && <p className="mt-5 text-[14px] italic text-ink-soft">{fill(t.rsvpBy, { date: formatDate(couple.rsvp.deadline, couple.language).long })}</p>}
       </Reveal>
     </section>
   );

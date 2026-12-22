@@ -71,6 +71,12 @@ export interface Couple {
     deadline?: string;
   };
 
+  /**
+   * Classic and up: photos for the gallery, in public/couples/<slug>/gallery/.
+   * `fit: "contain"` shows the whole picture (for drawings); photos fill their square.
+   */
+  gallery?: { src: string; alt: string; fit?: "cover" | "contain" }[];
+
   /** Optional background music in public/couples/<slug>/. Starts when the guest opens the envelope. */
   music?: { src: string; volume?: number };
 }

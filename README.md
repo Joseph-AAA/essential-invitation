@@ -24,6 +24,8 @@ public/music/           the studio's own music, free for any couple
    Set `package` to what they bought (`"essential"`, `"classic"`, …; see `src/lib/packages.ts`).
    Classic and up show the drawn couple in the hero; pick their `pose`: `"crossbow"`,
    `"musician"`, `"arm-in-arm"` or `"dance"`.
+   Classic and up also get the online RSVP form (replies saved in Supabase, one per phone number)
+   and a photo gallery: put their photos in `public/couples/<slug>/gallery/` and list them in `gallery`.
 3. Music: use a studio tune (`music.src: "/music/gentle-vows.mp3"`), or put the couple's own
    recording or licensed track in `public/couples/<slug>/`, or delete `music`. Never a song
    downloaded from YouTube or elsewhere without a licence.
@@ -31,6 +33,17 @@ public/music/           the studio's own music, free for any couple
 5. Check it: `npm run dev`, then open `http://localhost:3000/<slug>`.
 6. Push. In Vercel, add `<slug>.crownandsealstudio.com` to this project's domains.
    In Cloudflare DNS, add a CNAME `<slug>` → the target Vercel shows, set to "DNS only" (grey cloud).
+7. Classic and up: send the couple their private guest-list link, printed by
+   `node scripts/guest-link.mjs <slug>`. It shows every reply, totals and an Excel (CSV) download.
+
+## Settings (Vercel → Settings → Environment Variables, and `.env.local` for testing)
+
+See `.env.example`. The RSVP form and guest list need `NEXT_PUBLIC_SUPABASE_URL` and
+`SUPABASE_SERVICE_ROLE_KEY` (the studio's Supabase project, same values as the studio site) and
+`GUEST_LIST_SECRET` (any long random text; changing it breaks every guest-list link already sent).
+Replies go in the existing `rsvps` table with the couple's slug as `wedding_id`; the couple's
+`sites` row is made on their first reply. The studio's samples save nothing and show a made-up
+guest list at `/guests`.
 
 When their time online ends (3 months for Essential), remove them from the list, delete
 their file and their `public/couples/<slug>/` folder, and remove the domain in Vercel.
