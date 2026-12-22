@@ -1,4 +1,5 @@
 import type { Couple } from "@/types";
+import { classicLisu } from "./classic-lisu";
 import { essentialLisu } from "./essential-lisu";
 
 /**
@@ -7,7 +8,7 @@ import { essentialLisu } from "./essential-lisu";
  * To take one down after their time online ends: remove it here and delete
  * its file and its public/couples/<slug>/ folder.
  */
-export const couples: Couple[] = [essentialLisu];
+export const couples: Couple[] = [essentialLisu, classicLisu];
 
 export function getCouple(slug: string): Couple | undefined {
   return couples.find((c) => c.slug === slug);

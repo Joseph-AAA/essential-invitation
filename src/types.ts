@@ -4,9 +4,11 @@
  */
 
 import type { DesignId } from "@/designs";
+import type { PackageId } from "@/lib/packages";
+import type { CouplePose } from "@/motifs/lisu";
 import type { ThemeId } from "@/themes";
 
-export type { DesignId, ThemeId };
+export type { CouplePose, DesignId, PackageId, ThemeId };
 
 /** The page's language. Essential includes one; the labels are in src/i18n/labels.ts. */
 export type Language = "en" | "my";
@@ -33,6 +35,10 @@ export interface Couple {
   design: DesignId;
   theme: ThemeId;
   language: Language;
+  /** What they bought (src/lib/packages.ts): switches on the extras. Essential when left out. */
+  package?: PackageId;
+  /** Classic and up: how the drawn couple stands in the hero. Default "crossbow". */
+  pose?: CouplePose;
   /** The studio's own sample: shows the "Like this design?" bar and a demo RSVP button. */
   sample?: boolean;
 

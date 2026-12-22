@@ -7,7 +7,8 @@ import { formatDate, formatTime, localNum } from "@/lib/date";
 import { googleMapsEmbedUrl, googleMapsUrl, whatsappLink } from "@/lib/links";
 import { MusicButton, PinIcon, Reveal, SampleBar, StudioCredit, WhatsAppIcon, useCountdown, useMusic } from "@/components/shared";
 import { Cover } from "./Cover";
-import { Basket, CrossedCrossbows, Lute, PompomGarland, SilverDiscRow } from "@/motifs/lisu";
+import { Basket, CrossedCrossbows, LisuCouple, Lute, PompomGarland, SilverDiscRow } from "@/motifs/lisu";
+import { hasPackage, packageInfo, packageOf } from "@/lib/packages";
 import { DiamondRow, StripeBand, SvgDefs } from "./Ornaments";
 
 type Phase = "closed" | "opening" | "leaving" | "open";
@@ -52,7 +53,7 @@ export function WovenBorder({ couple, designName }: { couple: Couple; designName
 
       <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""}`}>
         <div className="mx-auto max-w-[620px] bg-paper text-ink shadow-[0_0_60px_rgb(0_0_0/0.5)]">
-          <Hero couple={couple} t={t} />
+          <Hero couple={couple} t={t} shown={phase === "leaving" || phase === "open"} />
           {couple.verse && <Verse verse={couple.verse} />}
           <Countdown couple={couple} t={t} />
           <Programme couple={couple} t={t} />
@@ -62,7 +63,7 @@ export function WovenBorder({ couple, designName }: { couple: Couple; designName
         </div>
       </main>
 
-      {couple.sample && phase === "open" && <SampleBar t={t} designName={designName} />}
+      {couple.sample && phase === "open" && <SampleBar t={t} designName={designName} pkg={packageInfo[packageOf(couple)]} />}
     </>
   );
 }
@@ -77,8 +78,41 @@ function SectionTitle({ children, icon }: { children: ReactNode; icon?: ReactNod
   );
 }
 
-function Hero({ couple, t }: { couple: Couple; t: Labels }) {
+/**
+ * Classic and up: the drawn Lisu couple under a woven arch, with a pompom
+ * garland swaying above. They rise in as the envelope opens (`shown`).
+ */
+function CoupleScene({ couple, shown }: { couple: Couple; shown: boolean }) {
+  // the arch's woven edge: thin bands in the theme's stripe colours, dark cloth between
+  const bands = [1, 2, 3, 5];
+  const arch = bands.reduceRight<ReactNode>(
+    (inner, n) => (
+      <div className="h-full rounded-t-full bg-night p-[2px]">
+        <div className="h-full rounded-t-full p-[2px]" style={{ background: `var(--t-stripe-${n})` }}>
+          {inner}
+        </div>
+      </div>
+    ),
+    <div className="h-full rounded-t-full bg-[radial-gradient(ellipse_at_50%_38%,rgb(255_255_255/0.75),var(--t-paper-deep)_70%)]" />,
+  );
+  return (
+    <div className={`ww-scene relative mx-auto mt-5 w-[min(86%,360px)] ${shown ? "is-shown" : ""}`}>
+      <div aria-hidden="true" className="absolute inset-x-[5%] bottom-[3.5%] top-[7%]">
+        {arch}
+      </div>
+      <div aria-hidden="true" className="ww-sway absolute inset-x-[2%] top-[3%]">
+        <PompomGarland className="w-full" count={11} />
+      </div>
+      <div className="ww-couple relative px-[7%] pt-[16%]">
+        <LisuCouple pose={couple.pose ?? "crossbow"} className="block h-auto w-full" title={`${couple.groom.name} & ${couple.bride.name}`} />
+      </div>
+    </div>
+  );
+}
+
+function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean }) {
   const { groom, bride } = couple;
+  const classic = hasPackage(couple, "classic");
   const date = formatDate(couple.date, couple.language);
   const firstTime = couple.events[0]?.time;
   return (
@@ -87,6 +121,7 @@ function Hero({ couple, t }: { couple: Couple; t: Labels }) {
       <div className="px-6 pb-14 pt-12 text-center sm:px-12">
         <Reveal>
           <p className="font-display text-[13px] uppercase tracking-[0.36em] text-ink-soft">{t.weddingOf}</p>
+          {classic && <CoupleScene couple={couple} shown={shown} />}
           <h1 className="mt-4 font-display font-medium italic leading-[0.95] text-ink">
             <span className="block text-[clamp(52px,15vw,78px)]">{groom.name}</span>
             <span className="my-1 block text-[clamp(34px,9vw,46px)] text-accent">&amp;</span>
@@ -112,7 +147,7 @@ function Hero({ couple, t }: { couple: Couple; t: Labels }) {
         </Reveal>
 
         <Reveal delay={0.15} className="mx-auto mt-9 max-w-md">
-          <CrossedCrossbows className="mx-auto mb-3 h-24 w-auto" />
+          {classic ? <SilverDiscRow className="mx-auto mb-5 h-6 w-auto" count={5} /> : <CrossedCrossbows className="mx-auto mb-3 h-24 w-auto" />}
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-ink">
             <p className="border-y border-metal-deep/50 py-2 font-display text-[15px] uppercase tracking-[0.18em]">{date.weekday}</p>
             <p className="font-display leading-none">

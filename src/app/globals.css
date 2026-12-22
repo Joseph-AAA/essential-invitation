@@ -98,7 +98,29 @@ body {
   to { transform: translateY(-40%); }
 }
 
+/* ---------- Woven Border: the couple scene (Classic and up) ---------- */
+.ww-sway {
+  transform-origin: 50% 0;
+  animation: ww-sway 5s ease-in-out infinite;
+}
+@keyframes ww-sway {
+  0%, 100% { rotate: -1.2deg; }
+  50% { rotate: 1.2deg; }
+}
+.ww-scene .ww-couple {
+  opacity: 0;
+  translate: 0 28px;
+  scale: 0.96;
+  transition: opacity 1.2s 0.2s ease, translate 1.4s 0.2s cubic-bezier(0.22, 1, 0.36, 1), scale 1.4s 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ww-scene.is-shown .ww-couple {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
+  .ww-scene .ww-couple { opacity: 1; translate: none; scale: none; }
 }

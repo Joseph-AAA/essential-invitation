@@ -21,12 +21,16 @@ public/music/           the studio's own music, free for any couple
    (for example `david-mary.ts`, slug `"david-mary"`).
 2. Fill in their details. Remove `sample: true`. Set `rsvp.whatsapp` to the couple's own number.
    Pick `design`, `theme` and `language` (`"en"` or `"my"`).
+   Set `package` to what they bought (`"essential"`, `"classic"`, …; see `src/lib/packages.ts`).
+   Classic and up show the drawn couple in the hero; pick their `pose`: `"crossbow"`,
+   `"musician"`, `"arm-in-arm"` or `"dance"`.
 3. Music: use a studio tune (`music.src: "/music/gentle-vows.mp3"`), or put the couple's own
    recording or licensed track in `public/couples/<slug>/`, or delete `music`. Never a song
    downloaded from YouTube or elsewhere without a licence.
 4. Import the file in `src/couples/index.ts` and add it to the `couples` list.
 5. Check it: `npm run dev`, then open `http://localhost:3000/<slug>`.
 6. Push. In Vercel, add `<slug>.crownandsealstudio.com` to this project's domains.
+   In Cloudflare DNS, add a CNAME `<slug>` → the target Vercel shows, set to "DNS only" (grey cloud).
 
 When their time online ends (3 months for Essential), remove them from the list, delete
 their file and their `public/couples/<slug>/` folder, and remove the domain in Vercel.
