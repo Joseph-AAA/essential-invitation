@@ -123,6 +123,38 @@ body {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
   .ww-scene .ww-couple { opacity: 1; translate: none; scale: none; }
+  .pz-snow { display: none; }
+}
+
+/* ---------- Woven Border: Essential's Putao mountain scene (scenes/PutaoScene.tsx) ---------- */
+/* The scene fades into the paper at the bottom, behind the names. */
+.pz-scene {
+  mask-image: linear-gradient(to bottom, black 68%, transparent);
+}
+/* One snowflake: falls the scene's height (--pz-h), drifting sideways (--pz-drift). */
+.pz-snow {
+  position: absolute;
+  top: -8px;
+  border-radius: 9999px;
+  background: white;
+  box-shadow: 0 0 3px rgb(60 80 120 / 0.35);
+  animation: pz-fall linear infinite;
+}
+@keyframes pz-fall {
+  0% { translate: 0 0; }
+  50% { translate: var(--pz-drift) calc(var(--pz-h) * 0.5); }
+  100% { translate: calc(var(--pz-drift) * -0.4) var(--pz-h); }
+}
+/* Mist drifting slowly to and fro. */
+.pz-mist {
+  animation: pz-mist 26s ease-in-out infinite alternate;
+}
+.pz-mist-slow {
+  animation-duration: 38s;
+  animation-direction: alternate-reverse;
+}
+@keyframes pz-mist {
+  to { translate: 60px 0; }
 }
 
 /* Woven Border: the invitation card. Phones: full width. Tablets and up: a woven border

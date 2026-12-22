@@ -20,6 +20,7 @@ import { StoryPage } from "./sections/StoryPage";
 import { DressCode } from "./sections/DressCode";
 import { DepthScene, askForTilt } from "./scenes/DepthScene";
 import { LanguageButton } from "./sections/LanguageButton";
+import { PEAK_SPACE, PutaoScene } from "./scenes/PutaoScene";
 
 type Phase = "closed" | "opening" | "leaving" | "open";
 
@@ -152,47 +153,54 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
   return (
     <section className="relative">
       <StripeBand />
-      <div className="ww-col px-6 pb-14 pt-12 text-center sm:px-12">
-        <Reveal>
-          <p className="font-display text-[13px] uppercase tracking-[0.36em] text-ink-soft">{t.weddingOf}</p>
-          {hasPackage(couple, "signature") ? <DepthScene couple={couple} shown={shown} /> : classic && <CoupleScene couple={couple} shown={shown} />}
-          <h1 className="mt-4 font-display font-medium italic leading-[0.95] text-ink">
-            <span className="block text-[clamp(52px,15vw,78px)]">{groom.name}</span>
-            <span className="my-1 block text-[clamp(34px,9vw,46px)] text-accent">&amp;</span>
-            <span className="block text-[clamp(52px,15vw,78px)]">{bride.name}</span>
-          </h1>
-          <DiamondRow className="mt-6" />
-        </Reveal>
+      <div className="relative">
+        {/* Essential: the Putao mountain scene behind the names (Classic and up show the couple instead). */}
+        {!classic && <PutaoScene />}
+        <div
+          className={`ww-col relative px-6 pb-14 text-center sm:px-12 ${classic ? "pt-12" : "[text-shadow:0_0_14px_var(--t-paper),0_0_4px_var(--t-paper)]"}`}
+          style={classic ? undefined : { paddingTop: PEAK_SPACE }}
+        >
+          <Reveal>
+            <p className="font-display text-[13px] uppercase tracking-[0.36em] text-ink-soft">{t.weddingOf}</p>
+            {hasPackage(couple, "signature") ? <DepthScene couple={couple} shown={shown} /> : classic && <CoupleScene couple={couple} shown={shown} />}
+            <h1 className="mt-4 font-display font-medium italic leading-[0.95] text-ink">
+              <span className="block text-[clamp(52px,15vw,78px)]">{groom.name}</span>
+              <span className="my-1 block text-[clamp(34px,9vw,46px)] text-accent">&amp;</span>
+              <span className="block text-[clamp(52px,15vw,78px)]">{bride.name}</span>
+            </h1>
+            <DiamondRow className="mt-6" />
+          </Reveal>
 
-        <Reveal delay={0.1} className="mt-8">
-          <p className="font-display text-[17px] italic text-ink-soft">{t.togetherWith}</p>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 sm:gap-8">
-            {[
-              { p: groom, rel: t.sonOf },
-              { p: bride, rel: t.daughterOf },
-            ].map(({ p, rel }) => (
-              <div key={p.fullName}>
-                <p className="font-display text-[22px] font-semibold leading-tight">{p.fullName}</p>
-                {p.parents && <p className="mt-1 text-[14px] text-ink-soft">{fill(rel, { parents: p.parents })}</p>}
-              </div>
-            ))}
-          </div>
-          <p className="mx-auto mt-6 max-w-sm font-display text-[18px] leading-snug">{couple.invitationText || t.inviteYou}</p>
-        </Reveal>
+          <Reveal delay={0.1} className="mt-8">
+            <p className="font-display text-[17px] italic text-ink-soft">{t.togetherWith}</p>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2 sm:gap-8">
+              {[
+                { p: groom, rel: t.sonOf },
+                { p: bride, rel: t.daughterOf },
+              ].map(({ p, rel }) => (
+                <div key={p.fullName}>
+                  <p className="font-display text-[22px] font-semibold leading-tight">{p.fullName}</p>
+                  {p.parents && <p className="mt-1 text-[14px] text-ink-soft">{fill(rel, { parents: p.parents })}</p>}
+                </div>
+              ))}
+            </div>
+            <p className="mx-auto mt-6 max-w-sm font-display text-[18px] leading-snug">{couple.invitationText || t.inviteYou}</p>
+          </Reveal>
 
-        <Reveal delay={0.15} className="mx-auto mt-9 max-w-md">
-          {classic ? <SilverDiscRow className="mx-auto mb-5 h-6 w-auto" count={5} /> : <CrossedCrossbows className="mx-auto mb-3 h-24 w-auto" />}
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-ink">
-            <p className="border-y border-metal-deep/50 py-2 font-display text-[15px] uppercase tracking-[0.18em]">{date.weekday}</p>
-            <p className="font-display leading-none">
-              <span className="block text-[64px] font-medium text-accent">{date.day}</span>
-              <span className="mt-1 block text-[15px] uppercase tracking-[0.2em]">{date.month}</span>
-            </p>
-            <p className="border-y border-metal-deep/50 py-2 font-display text-[15px] uppercase tracking-[0.18em]">{date.year}</p>
-          </div>
-          {firstTime && <p className="mt-4 font-display text-[18px]">{formatTime(firstTime, couple.language)}</p>}
-          <p className="mt-1 font-display text-[18px] italic text-ink-soft">{couple.venue.name}</p>
-        </Reveal>
+          <Reveal delay={0.15} className="mx-auto mt-9 max-w-md">
+            {classic ? <SilverDiscRow className="mx-auto mb-5 h-6 w-auto" count={5} /> : <CrossedCrossbows className="mx-auto mb-3 h-24 w-auto" />}
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-ink">
+              <p className="border-y border-metal-deep/50 py-2 font-display text-[15px] uppercase tracking-[0.18em]">{date.weekday}</p>
+              <p className="font-display leading-none">
+                <span className="block text-[64px] font-medium text-accent">{date.day}</span>
+                <span className="mt-1 block text-[15px] uppercase tracking-[0.2em]">{date.month}</span>
+              </p>
+              <p className="border-y border-metal-deep/50 py-2 font-display text-[15px] uppercase tracking-[0.18em]">{date.year}</p>
+            </div>
+            {firstTime && <p className="mt-4 font-display text-[18px]">{formatTime(firstTime, couple.language)}</p>}
+            <p className="mt-1 font-display text-[18px] italic text-ink-soft">{couple.venue.name}</p>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
