@@ -1,5 +1,6 @@
 /**
- * Essential's hero background: a painting of Hkakabo Razi above a Lisu village
+ * The painted hero background (an add-on: +RM 50 on Essential; set
+ * `paintedHero: true` in the couple's file): a painting of Hkakabo Razi above a Lisu village
  * near Putao, northern Myanmar, with drifting mist and falling snow on top.
  * The names sit over the lower part, so a soft veil of the page colour keeps
  * them readable, and the scene fades into the page at the bottom.
@@ -59,10 +60,10 @@ const flakes = (() => {
   });
 })();
 
-export function PutaoScene() {
+export function PutaoPainting() {
   const veil = `color-mix(in srgb, var(--t-paper) ${VEIL}%, transparent)`;
   return (
-    <div aria-hidden="true" className="pz-scene pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height: SCENE_HEIGHT, ["--pz-h" as string]: SCENE_HEIGHT }}>
+    <div aria-hidden="true" className="pz-scene pz-painted pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height: SCENE_HEIGHT, ["--pz-h" as string]: SCENE_HEIGHT }}>
       {/* phones get the tall painting, wider screens the wide one */}
       <picture>
         <source media={`(max-width: ${IMAGE.phoneMax}px)`} srcSet={`${IMAGE.tall.small} 640w, ${IMAGE.tall.large} 1024w`} sizes="100vw" />

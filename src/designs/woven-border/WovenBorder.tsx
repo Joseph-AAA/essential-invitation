@@ -20,7 +20,8 @@ import { StoryPage } from "./sections/StoryPage";
 import { DressCode } from "./sections/DressCode";
 import { DepthScene, askForTilt } from "./scenes/DepthScene";
 import { LanguageButton } from "./sections/LanguageButton";
-import { PEAK_SPACE, PutaoScene } from "./scenes/PutaoScene";
+import { PEAK_SPACE as DRAWN_PEAK_SPACE, PutaoDrawing } from "./scenes/PutaoDrawing";
+import { PEAK_SPACE as PAINTED_PEAK_SPACE, PutaoPainting } from "./scenes/PutaoPainting";
 
 type Phase = "closed" | "opening" | "leaving" | "open";
 
@@ -154,11 +155,11 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
     <section className="relative">
       <StripeBand />
       <div className="relative">
-        {/* Essential: the Putao mountain scene behind the names (Classic and up show the couple instead). */}
-        {!classic && <PutaoScene />}
+        {/* Essential: Hkakabo Razi behind the names, drawn, or painted with the add-on (Classic and up show the couple instead). */}
+        {!classic && (couple.paintedHero ? <PutaoPainting /> : <PutaoDrawing />)}
         <div
           className={`ww-col relative px-6 pb-14 text-center sm:px-12 ${classic ? "pt-12" : "[text-shadow:0_0_14px_var(--t-paper),0_0_4px_var(--t-paper)]"}`}
-          style={classic ? undefined : { paddingTop: PEAK_SPACE }}
+          style={classic ? undefined : { paddingTop: couple.paintedHero ? PAINTED_PEAK_SPACE : DRAWN_PEAK_SPACE }}
         >
           <Reveal>
             <p className={`font-display text-[13px] uppercase tracking-[0.36em] ${classic ? "text-ink-soft" : "font-semibold text-ink"}`}>{t.weddingOf}</p>
