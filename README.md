@@ -50,6 +50,11 @@ their file and their `public/couples/<slug>/` folder, and remove the domain in V
 folder into another project. See `src/motifs/README.md`. `npm run dev` and open `/motifs`
 to see every drawing in every theme (that page is hidden on the live site).
 
+## Image files
+
+`exports/` holds every Lisu drawing as transparent PNG and SVG in each theme. After changing a
+drawing: `npm run dev`, then `npm run export:motifs`.
+
 ## Notes
 
 - Samples (`sample: true`) show the "Like this design?" bar with the colour picker, and their RSVP button explains
