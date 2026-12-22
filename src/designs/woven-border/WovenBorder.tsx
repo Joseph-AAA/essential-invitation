@@ -181,10 +181,10 @@ function Programme({ couple, t }: { couple: Couple; t: Labels }) {
     <section className="px-6 py-14 sm:px-12">
       <Reveal>
         <SectionTitle icon={<Lute className="mx-auto mb-3 h-24 w-auto -rotate-12" />}>{t.programme}</SectionTitle>
-        <ol className="mx-auto mt-8 max-w-sm">
+        <ol className="mx-auto mt-8 grid w-fit max-w-full grid-cols-[auto_auto] gap-x-5">
           {couple.events.map((e, i) => (
-            <li key={e.title + e.time} className={`flex items-baseline gap-5 py-4 ${i ? "border-t border-dashed border-metal-deep/40" : ""}`}>
-              <span className="w-28 shrink-0 whitespace-nowrap text-right font-display text-[19px] font-semibold text-accent">{formatTime(e.time, couple.language)}</span>
+            <li key={e.title + e.time} className={`col-span-2 grid grid-cols-subgrid items-baseline px-3 py-4 ${i ? "border-t border-dashed border-metal-deep/40" : ""}`}>
+              <span className="whitespace-nowrap text-right font-display text-[19px] font-semibold text-accent">{formatTime(e.time, couple.language)}</span>
               <span className="font-display text-[20px]">{e.title}</span>
             </li>
           ))}
