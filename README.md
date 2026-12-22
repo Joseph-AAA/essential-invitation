@@ -63,7 +63,7 @@ using that design (check with `npm run dev`, then push).
 | What each package includes | `src/lib/packages.ts` (and `hasPackage(...)` where a part is shown) |
 | The order of the sections, the hero, countdown, programme, venue, RSVP, closing | `src/designs/woven-border/WovenBorder.tsx` (one function per section) |
 | The envelope cover and opening | `src/designs/woven-border/Cover.tsx` (timings in `globals.css`, `ww-*`) |
-| Essential hero (Hkakabo Razi above Putao, falling snow) | `src/designs/woven-border/scenes/PutaoScene.tsx`: `PEAK_SPACE`, `COLOURS`, `SNOW` at the top; snow and mist animations in `globals.css` (`pz-*`) |
+| Essential hero (painting of Hkakabo Razi above Putao, falling snow) | `src/designs/woven-border/scenes/PutaoScene.tsx`: `IMAGE`, `FOCUS`, `PEAK_SPACE`, `VEIL`, `SNOW` (`on: false` turns snow off) at the top; painting in `public/scenes/` (full-size original in `design-sources/`); snow and mist animations in `globals.css` (`pz-*`) |
 | Classic hero (couple under the arch) | `src/designs/woven-border/scenes/CoupleScene.tsx` |
 | Signature 3D-look hero | `src/designs/woven-border/scenes/DepthScene.tsx`: `MOTION` (how far / how smooth) and `DEPTH` (how much each layer moves) at the top; the sky, hills and flowers are small functions below |
 | Signature menu bar, Our Story, dress code | `src/designs/woven-border/sections/` (`MenuBar.tsx`: pages and icons; `StoryPage.tsx`; `DressCode.tsx`); the couple's `story` and `dressCode` in their file |

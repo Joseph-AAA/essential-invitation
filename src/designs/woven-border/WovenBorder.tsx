@@ -161,7 +161,7 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
           style={classic ? undefined : { paddingTop: PEAK_SPACE }}
         >
           <Reveal>
-            <p className="font-display text-[13px] uppercase tracking-[0.36em] text-ink-soft">{t.weddingOf}</p>
+            <p className={`font-display text-[13px] uppercase tracking-[0.36em] ${classic ? "text-ink-soft" : "font-semibold text-ink"}`}>{t.weddingOf}</p>
             {hasPackage(couple, "signature") ? <DepthScene couple={couple} shown={shown} /> : classic && <CoupleScene couple={couple} shown={shown} />}
             <h1 className="mt-4 font-display font-medium italic leading-[0.95] text-ink">
               <span className="block text-[clamp(52px,15vw,78px)]">{groom.name}</span>
