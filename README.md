@@ -50,6 +50,27 @@ guest list at `/guests`.
 When their time online ends (3 months for Essential), remove them from the list, delete
 their file and their `public/couples/<slug>/` folder, and remove the domain in Vercel.
 
+## Where to change the look
+
+Every part of the invitation is one small file. Change it there and it changes for every couple
+using that design (check with `npm run dev`, then push).
+
+| To change… | Open |
+|---|---|
+| What each package includes | `src/lib/packages.ts` (and `hasPackage(...)` where a part is shown) |
+| The order of the sections, the hero, countdown, programme, venue, RSVP, closing | `src/designs/woven-border/WovenBorder.tsx` (one function per section) |
+| The envelope cover and opening | `src/designs/woven-border/Cover.tsx` (timings in `globals.css`, `ww-*`) |
+| Classic hero (couple under the arch) | `src/designs/woven-border/scenes/CoupleScene.tsx` |
+| Signature 3D-look hero | `src/designs/woven-border/scenes/DepthScene.tsx`: `MOTION` (how far / how smooth) and `DEPTH` (how much each layer moves) at the top; the sky, hills and flowers are small functions below |
+| The woven arch edge | `src/designs/woven-border/scenes/WovenArch.tsx` (`bands`) |
+| RSVP form / gallery | `src/designs/woven-border/RsvpForm.tsx`, `Gallery.tsx` |
+| Stripes, diamonds, silver seal | `src/designs/woven-border/Ornaments.tsx` |
+| Colours | `src/themes/lisu.ts` (each theme's colours; everything reads them) |
+| Drawings (couple, crossbow, lute, basket, pompoms, silver) | `src/motifs/lisu/` |
+| Words (English / Burmese) | `src/i18n/labels.ts` |
+| Fonts | `src/app/layout.tsx` |
+| Animations (sway, rise-in, cover) | `src/app/globals.css` |
+
 ## Add a colour set or a design
 
 - Colours: add a theme to `src/themes/lisu.ts` (or a new file for another culture) and list

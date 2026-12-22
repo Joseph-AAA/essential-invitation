@@ -4,8 +4,8 @@ import type { Couple } from "@/types";
  * The studio's packages, cheapest first. A couple's `package` switches on the
  * extras: each package has everything the ones before it have.
  *   essential  – one page: names, verse, countdown, programme, venue, RSVP by WhatsApp
- *   classic    – + the drawn couple in traditional dress in the hero
- *   signature  – (planned) + 3D-look layered hero that moves with tilt and scroll
+ *   classic    – + the drawn couple in the hero, online RSVP form + guest list, gallery, 2nd language
+ *   signature  – + 3D-look layered hero that moves with tilt, mouse and scroll
  *   premium    – (planned) + the couple's own photo in the hero
  */
 export const packageOrder = ["essential", "classic", "signature", "premium"] as const;

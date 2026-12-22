@@ -7,13 +7,15 @@ import { formatDate, formatTime, localNum } from "@/lib/date";
 import { googleMapsEmbedUrl, googleMapsUrl, whatsappLink } from "@/lib/links";
 import { MusicButton, PinIcon, Reveal, SampleBar, StudioCredit, WhatsAppIcon, useCountdown, useMusic } from "@/components/shared";
 import { Cover } from "./Cover";
-import { Basket, CrossedCrossbows, LisuCouple, Lute, PompomGarland, SilverDiscRow } from "@/motifs/lisu";
+import { Basket, CrossedCrossbows, Lute, PompomGarland, SilverDiscRow } from "@/motifs/lisu";
 import { hasPackage, packageInfo, packageOf } from "@/lib/packages";
 import { inLanguage, languagesOf } from "@/lib/language";
 import type { Language } from "@/types";
 import { DiamondRow, StripeBand, SvgDefs } from "./Ornaments";
 import { Gallery } from "./Gallery";
 import { RsvpForm } from "./RsvpForm";
+import { CoupleScene } from "./scenes/CoupleScene";
+import { DepthScene, askForTilt } from "./scenes/DepthScene";
 
 type Phase = "closed" | "opening" | "leaving" | "open";
 
@@ -59,6 +61,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
 
   const open = () => {
     music.start();
+    if (hasPackage(couple, "signature")) askForTilt();
     window.scrollTo(0, 0);
     setPhase("opening");
   };
@@ -127,38 +130,6 @@ function SectionTitle({ children, icon }: { children: ReactNode; icon?: ReactNod
   );
 }
 
-/**
- * Classic and up: the drawn Lisu couple under a woven arch, with a pompom
- * garland swaying above. They rise in as the envelope opens (`shown`).
- */
-function CoupleScene({ couple, shown }: { couple: Couple; shown: boolean }) {
-  // the arch's woven edge: thin bands in the theme's stripe colours, dark cloth between
-  const bands = [1, 2, 3, 5];
-  const arch = bands.reduceRight<ReactNode>(
-    (inner, n) => (
-      <div className="h-full rounded-t-full bg-night p-[2px]">
-        <div className="h-full rounded-t-full p-[2px]" style={{ background: `var(--t-stripe-${n})` }}>
-          {inner}
-        </div>
-      </div>
-    ),
-    <div className="h-full rounded-t-full bg-[radial-gradient(ellipse_at_50%_38%,rgb(255_255_255/0.75),var(--t-paper-deep)_70%)]" />,
-  );
-  return (
-    <div className={`ww-scene relative mx-auto mt-5 w-[min(86%,360px)] ${shown ? "is-shown" : ""}`}>
-      <div aria-hidden="true" className="absolute inset-x-[5%] bottom-[3.5%] top-[7%]">
-        {arch}
-      </div>
-      <div aria-hidden="true" className="ww-sway absolute inset-x-[2%] top-[3%]">
-        <PompomGarland className="w-full" count={11} />
-      </div>
-      <div className="ww-couple relative px-[7%] pt-[16%]">
-        <LisuCouple pose={couple.pose ?? "crossbow"} className="block h-auto w-full" title={`${couple.groom.name} & ${couple.bride.name}`} />
-      </div>
-    </div>
-  );
-}
-
 function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean }) {
   const { groom, bride } = couple;
   const classic = hasPackage(couple, "classic");
@@ -170,7 +141,7 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
       <div className="px-6 pb-14 pt-12 text-center sm:px-12">
         <Reveal>
           <p className="font-display text-[13px] uppercase tracking-[0.36em] text-ink-soft">{t.weddingOf}</p>
-          {classic && <CoupleScene couple={couple} shown={shown} />}
+          {hasPackage(couple, "signature") ? <DepthScene couple={couple} shown={shown} /> : classic && <CoupleScene couple={couple} shown={shown} />}
           <h1 className="mt-4 font-display font-medium italic leading-[0.95] text-ink">
             <span className="block text-[clamp(52px,15vw,78px)]">{groom.name}</span>
             <span className="my-1 block text-[clamp(34px,9vw,46px)] text-accent">&amp;</span>
