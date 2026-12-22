@@ -11,7 +11,8 @@ src/
 ├── motifs/           reusable cultural drawings (lisu/: crossbow, lute, basket …)
 ├── i18n/labels.ts    the page's words in English and Burmese
 └── app/[couple]/     the page and its WhatsApp link picture
-public/couples/<slug>/  each couple's music (and later photos)
+public/couples/<slug>/  each couple's own music (and later photos)
+public/music/           the studio's own music, free for any couple
 ```
 
 ## Add a couple
@@ -20,7 +21,9 @@ public/couples/<slug>/  each couple's music (and later photos)
    (for example `david-mary.ts`, slug `"david-mary"`).
 2. Fill in their details. Remove `sample: true`. Set `rsvp.whatsapp` to the couple's own number.
    Pick `design`, `theme` and `language` (`"en"` or `"my"`).
-3. Put their music in `public/couples/<slug>/` and set `music.src`, or delete `music`.
+3. Music: use a studio tune (`music.src: "/music/gentle-vows.mp3"`), or put the couple's own
+   recording or licensed track in `public/couples/<slug>/`, or delete `music`. Never a song
+   downloaded from YouTube or elsewhere without a licence.
 4. Import the file in `src/couples/index.ts` and add it to the `couples` list.
 5. Check it: `npm run dev`, then open `http://localhost:3000/<slug>`.
 6. Push. In Vercel, add `<slug>.crownandsealstudio.com` to this project's domains.
@@ -59,6 +62,9 @@ drawing: `npm run dev`, then `npm run export:motifs`.
 
 - Samples (`sample: true`) show the "Like this design?" bar with the colour picker, and their RSVP button explains
   what it does instead of opening WhatsApp. Real couples' pages are hidden from search engines.
-- `public/couples/essential-lisu/music.wav` is the placeholder tune from the S&N project.
+- `public/music/gentle-vows.mp3` ("Gentle Vows") is the studio's own song: composed and synthesised by
+  `scripts/compose-music.py` (no samples or recordings of anyone else), so it is free to use on every
+  invitation. To change it or make a new one: edit the chords and melody in that script, then
+  `python scripts/compose-music.py out.wav` and `node scripts/encode-mp3.mjs out.wav public/music/<name>.mp3`.
 - The Burmese words in `src/i18n/labels.ts` that are not from the S&N invitation still
   need checking by a Burmese speaker.

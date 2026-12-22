@@ -32,5 +32,5 @@ export const essentialLisu: Couple = {
 
   rsvp: { whatsapp: "60169456639", deadline: "2027-04-03" },
 
-  music: { src: "/couples/essential-lisu/music.wav", volume: 0.5 },
+  music: { src: "/music/gentle-vows.mp3", volume: 0.5 },
 };
