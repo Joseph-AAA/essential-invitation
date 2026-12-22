@@ -149,7 +149,7 @@ export default async function Image({ params }: { params: Promise<{ couple: stri
     { ...size, fonts },
   );
   const jpeg = await sharp(Buffer.from(await png.arrayBuffer()))
-    .jpeg({ quality: 84, mozjpeg: true, progressive: false }) // plain (baseline) JPEG: the most widely read
+    .jpeg({ quality: 84, progressive: false }) // plain (baseline) JPEG: the most widely read
     .toBuffer();
   return new Response(new Uint8Array(jpeg), { headers: { "Content-Type": contentType } });
 }
