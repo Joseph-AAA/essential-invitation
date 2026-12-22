@@ -184,12 +184,9 @@ function Bride() {
       ))}
       {/* basket of flowers in her hands */}
       <path d="M183 199Q195 186 207 199" fill="none" stroke={C.accent} strokeWidth="2" />
-      <path d="M180 208H210L207 236Q195 241 183 236Z" fill="url(#lisu-cpl-rattan)" />
-      {[214, 220, 226, 232].map((y) => (
-        <path key={y} d={`M181 ${y}H209`} stroke={C.woodDark} strokeWidth=".8" opacity=".5" />
-      ))}
-      <rect x="181" y="211" width="28" height="3" fill={C.accent} />
+      {/* back of the rim and the opening, flowers inside, then the basket's front over them */}
       <ellipse cx="195" cy="208" rx="15.5" ry="2.8" fill={C.rattanDark} />
+      <ellipse cx="195" cy="208" rx="13.5" ry="1.8" fill={C.woodDark} />
       {[
         [186, 204],
         [193, 201],
@@ -197,10 +194,17 @@ function Bride() {
         [206, 205],
       ].map(([x, y]) => (
         <g key={x}>
+          <path d={`M${x} ${y}L${195 + (x - 195) * 0.6} 209`} stroke="#5f8f4e" strokeWidth="1" />
           <circle cx={x} cy={y} r="3.2" fill="#fffdf8" stroke="#e5dccb" strokeWidth=".4" />
           <circle cx={x} cy={y} r="1.1" fill={gold} />
         </g>
       ))}
+      <path d="M179.5 208A15.5 2.8 0 0 0 210.5 208L207 236Q195 241 183 236Z" fill="url(#lisu-cpl-rattan)" />
+      {[216, 222, 228, 233].map((y) => (
+        <path key={y} d={`M181.5 ${y}H208.5`} stroke={C.woodDark} strokeWidth=".8" opacity=".5" />
+      ))}
+      <rect x="181" y="212.5" width="28" height="3" fill={C.accent} />
+      <path d="M179.5 208A15.5 2.8 0 0 0 210.5 208" fill="none" stroke={C.rattanDark} strokeWidth="1.6" />
       <circle cx="188" cy="203" r="5" fill="url(#lisu-cpl-skin)" />
       <circle cx="202" cy="203" r="5" fill="url(#lisu-cpl-skin)" />
       {/* head */}
