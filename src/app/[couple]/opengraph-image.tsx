@@ -1,11 +1,26 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 import { couples, getCouple } from "@/couples";
 import { themes } from "@/themes";
 import { formatDate } from "@/lib/date";
+import { hasPackage } from "@/lib/packages";
+import type { Couple } from "@/types";
 
-/** The picture WhatsApp and Facebook show when the invitation link is shared. */
+/**
+ * The picture WhatsApp and Facebook show when the invitation link is shared.
+ * It matches the couple's hero:
+ * - Essential: the drawn Hkakabo Razi behind the names.
+ * - `paintedHero` (Essential add-on, Classic "Hkakabo Razi"): the painting behind the names.
+ * - Classic (arch): the names beside the drawn couple.
+ * - Signature and up: the drawn mountain, the names and the couple.
+ * The pictures it uses are in og-assets/ (the drawn mountain in each theme is
+ * captured with scripts/capture-og-mountain.mjs; couples come from exports/png/).
+ */
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+/** JPEG keeps the painted picture small enough for WhatsApp (as PNG it is about 1 MB). */
+export const contentType = "image/jpeg";
 export const alt = "Wedding invitation";
 
 export function generateStaticParams() {
@@ -28,51 +43,115 @@ async function cormorant(style: "normal" | "italic"): Promise<ArrayBuffer | null
   }
 }
 
+/** A picture from og-assets/ as a data URL (the image renderer can't read files itself). */
+async function asset(file: string): Promise<string> {
+  const data = await readFile(path.join(process.cwd(), "og-assets", file));
+  return `data:image/${file.endsWith(".jpg") ? "jpeg" : "png"};base64,${data.toString("base64")}`;
+}
+
+/** Which colour set of the drawings goes with the theme. */
+const motifOf: Record<string, string> = { "lisu-wedding-blue": "wedding-blue", "lisu-festival": "festival", "lisu-red": "red-headdress" };
+
+function coupleFile(couple: Couple, motif: string): string {
+  const pose = couple.pose ?? "crossbow";
+  return pose === "crossbow" ? `lisu-couple-${motif}.png` : `lisu-couple-${pose}-${motif}.png`;
+}
+
+/** "#e9eef9" + 0.8 → "rgba(233,238,249,0.8)" */
+function rgba(hex: string, alpha: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+}
+
 export default async function Image({ params }: { params: Promise<{ couple: string }> }) {
   const couple = getCouple((await params).couple)!;
   const { colors, stripes } = themes[couple.theme];
-  // English date: the built-in image font has no Burmese letters.
-  const date = formatDate(couple.date, "en").long;
-  const band = (
-    <div style={{ display: "flex", flexDirection: "column", gap: 4, padding: "6px 0", background: colors.night, width: "100%" }}>
-      {stripes.map((s) => (
-        <div key={s} style={{ height: 6, background: s, width: "100%" }} />
-      ))}
-    </div>
-  );
-  const [regular, italic] = await Promise.all([cormorant("normal"), cormorant("italic")]);
+  const motif = motifOf[couple.theme] ?? "wedding-blue";
+  const classic = hasPackage(couple, "classic");
+  const signature = hasPackage(couple, "signature");
+  const layout = signature ? "mountain-couple" : couple.paintedHero ? "painting" : classic ? "couple" : "mountain";
+
+  const [regular, italic, backdrop, drawing] = await Promise.all([
+    cormorant("normal"),
+    cormorant("italic"),
+    layout === "painting" ? asset("putao-painting.jpg") : layout === "couple" ? null : asset(`putao-drawn-${motif}.png`),
+    layout === "couple" || layout === "mountain-couple" ? asset(coupleFile(couple, motif)) : null,
+  ]);
   const fonts = [
     ...(regular ? [{ name: "Cormorant", data: regular, style: "normal" as const, weight: 500 as const }] : []),
     ...(italic ? [{ name: "Cormorant", data: italic, style: "italic" as const, weight: 500 as const }] : []),
   ];
-  return new ImageResponse(
+
+  // English date: the built-in image font has no Burmese letters.
+  const date = formatDate(couple.date, "en").long;
+  const band = (
+    <div style={{ display: "flex", flexDirection: "column", gap: 3, padding: "5px 0", background: colors.night, width: "100%" }}>
+      {stripes.map((s) => (
+        <div key={s} style={{ height: 5, background: s, width: "100%" }} />
+      ))}
+    </div>
+  );
+  const withCouple = !!drawing;
+  // The names, date and venue (left-aligned beside the couple, centred otherwise).
+  const text = (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: withCouple ? "flex-start" : "center", color: colors.ink }}>
+      <div style={{ fontSize: 26, letterSpacing: 9, textTransform: "uppercase", color: colors.ink }}>The Wedding of</div>
+      <div style={{ display: "flex", alignItems: "center", marginTop: 12, fontSize: withCouple ? 92 : 100, fontStyle: "italic", lineHeight: 1.05 }}>
+        <span>{couple.groom.name}</span>
+        <span style={{ color: colors.accent, margin: "0 24px" }}>&amp;</span>
+        <span>{couple.bride.name}</span>
+      </div>
+      <div style={{ marginTop: 16, fontSize: 38 }}>{date}</div>
+      <div style={{ marginTop: 6, fontSize: 28, fontStyle: "italic", color: colors.inkSoft }}>{couple.venue.name}</div>
+    </div>
+  );
+
+  const png = new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: colors.night, fontFamily: fonts.length ? "Cormorant" : undefined }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", position: "relative", background: colors.paper, fontFamily: fonts.length ? "Cormorant" : undefined }}>
+        {backdrop && (
+          // eslint-disable-next-line @next/next/no-img-element -- rendered to a picture, not a page
+          <img src={backdrop} alt="" width={1200} height={630} style={{ position: "absolute", top: 0, left: 0, width: 1200, height: 630, objectFit: "cover" }} />
+        )}
+        {/* the page colour behind the text, so it stays readable over the picture */}
+        {backdrop && (
+          <div
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              width: 1200,
+              height: 630,
+              backgroundImage: withCouple
+                ? `linear-gradient(to right, ${rgba(colors.paper, 0.9)} 0%, ${rgba(colors.paper, 0.75)} 50%, ${rgba(colors.paper, 0)} 75%)`
+                : `linear-gradient(to bottom, ${rgba(colors.paper, 0)} 20%, ${rgba(colors.paper, 0.6)} 50%, ${rgba(colors.paper, 0.85)} 100%)`,
+            }}
+          />
+        )}
         {band}
         <div
           style={{
             flex: 1,
-            margin: "0 70px",
-            background: colors.paper,
             display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            color: colors.ink,
+            position: "relative",
+            alignItems: withCouple ? "center" : "flex-end",
+            justifyContent: withCouple ? "space-between" : "center",
+            padding: withCouple ? "0 40px 0 80px" : "0 0 44px",
           }}
         >
-          <div style={{ fontSize: 28, letterSpacing: 10, textTransform: "uppercase", color: colors.inkSoft }}>The Wedding of</div>
-          <div style={{ display: "flex", alignItems: "center", marginTop: 18, fontSize: 104, fontStyle: "italic" }}>
-            <span>{couple.groom.name}</span>
-            <span style={{ color: colors.accent, margin: "0 28px" }}>&amp;</span>
-            <span>{couple.bride.name}</span>
-          </div>
-          <div style={{ marginTop: 22, fontSize: 40, color: colors.ink }}>{date}</div>
-          <div style={{ marginTop: 8, fontSize: 30, fontStyle: "italic", color: colors.inkSoft }}>{couple.venue.name}</div>
+          {text}
+          {drawing && (
+            // eslint-disable-next-line @next/next/no-img-element -- rendered to a picture, not a page
+            <img src={drawing} alt="" height={layout === "couple" ? 500 : 520} style={{ height: layout === "couple" ? 500 : 520, marginTop: 30 }} />
+          )}
         </div>
-        {band}
+        {!backdrop && band}
       </div>
     ),
     { ...size, fonts },
   );
+  const jpeg = await sharp(Buffer.from(await png.arrayBuffer()))
+    .jpeg({ quality: 84, mozjpeg: true })
+    .toBuffer();
+  return new Response(new Uint8Array(jpeg), { headers: { "Content-Type": contentType } });
 }

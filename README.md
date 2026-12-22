@@ -63,6 +63,7 @@ using that design (check with `npm run dev`, then push).
 | What each package includes | `src/lib/packages.ts` (and `hasPackage(...)` where a part is shown) |
 | The order of the sections, the hero, countdown, programme, venue, RSVP, closing | `src/designs/woven-border/WovenBorder.tsx` (one function per section) |
 | The envelope cover and opening | `src/designs/woven-border/Cover.tsx` (timings in `globals.css`, `ww-*`) |
+| Link preview picture (WhatsApp / Facebook), matched to each design | `src/app/[couple]/opengraph-image.tsx`; its pictures in `og-assets/` (couples from `exports/png/`; after changing the drawn mountain, run `scripts/capture-og-mountain.mjs`) |
 | Essential hero: drawn Hkakabo Razi above Putao, falling snow | `src/designs/woven-border/scenes/PutaoDrawing.tsx`: `PEAK_SPACE`, `COLOURS`, `SNOW` at the top |
 | Painted Hkakabo Razi hero (`paintedHero: true` in the couple's file: the +RM 50 Essential add-on, or Classic's "Hkakabo Razi" design) | `src/designs/woven-border/scenes/PutaoPainting.tsx`: `IMAGE`, `FOCUS`, `PEAK_SPACE`, `VEIL`, `SNOW` (`on: false` turns snow off); paintings in `public/scenes/` (wide for computers, tall for phones; full-size originals in `design-sources/`); snow and mist animations in `globals.css` (`pz-*`) |
 | Classic hero (couple under the arch) | `src/designs/woven-border/scenes/CoupleScene.tsx` |
