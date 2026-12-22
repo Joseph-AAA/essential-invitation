@@ -1,21 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Couple } from "@/types";
 import { fill, labels, type Labels } from "@/i18n/labels";
 import { formatDate, formatTime, localNum } from "@/lib/date";
 import { googleMapsEmbedUrl, googleMapsUrl, whatsappLink } from "@/lib/links";
 import { MusicButton, PinIcon, Reveal, SampleBar, StudioCredit, WhatsAppIcon, useCountdown, useMusic } from "@/components/shared";
 import { Cover } from "./Cover";
-import { Beads, DiamondRow, StripeBand, SvgDefs } from "./Ornaments";
+import { Basket, CrossedCrossbows, Lute, PompomGarland, SilverDiscRow } from "@/motifs/lisu";
+import { DiamondRow, StripeBand, SvgDefs } from "./Ornaments";
 
 type Phase = "closed" | "opening" | "leaving" | "open";
 
 /**
  * Woven Border — a one-page invitation framed by woven stripe bands and
- * silver beads. Opens from an envelope sealed with a silver disc.
+ * Lisu motifs (crossbows, the little lute, a flower basket, silver vest
+ * discs, pompoms). Opens from an envelope sealed with a silver disc.
  */
-export function WovenBorder({ couple, designName, themeName }: { couple: Couple; designName: string; themeName: string }) {
+export function WovenBorder({ couple, designName }: { couple: Couple; designName: string }) {
   const t = labels[couple.language];
   const music = useMusic(couple.music);
   const [phase, setPhase] = useState<Phase>("closed");
@@ -48,7 +50,7 @@ export function WovenBorder({ couple, designName, themeName }: { couple: Couple;
         <MusicButton playing={music.playing} onToggle={music.toggle} t={t} className="border border-metal/40 bg-night/70 text-metal hover:bg-night" />
       )}
 
-      <main className={`woven min-h-screen ${couple.sample ? "pb-20" : ""}`}>
+      <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""}`}>
         <div className="mx-auto max-w-[620px] bg-paper text-ink shadow-[0_0_60px_rgb(0_0_0/0.5)]">
           <Hero couple={couple} t={t} />
           {couple.verse && <Verse verse={couple.verse} />}
@@ -60,14 +62,15 @@ export function WovenBorder({ couple, designName, themeName }: { couple: Couple;
         </div>
       </main>
 
-      {couple.sample && phase === "open" && <SampleBar t={t} designName={designName} themeName={themeName} />}
+      {couple.sample && phase === "open" && <SampleBar t={t} designName={designName} />}
     </>
   );
 }
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
+function SectionTitle({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
   return (
     <div className="text-center">
+      {icon}
       <h2 className="font-display text-[30px] font-medium leading-tight text-ink">{children}</h2>
       <DiamondRow count={5} className="mt-2.5" />
     </div>
@@ -109,6 +112,7 @@ function Hero({ couple, t }: { couple: Couple; t: Labels }) {
         </Reveal>
 
         <Reveal delay={0.15} className="mx-auto mt-9 max-w-md">
+          <CrossedCrossbows className="mx-auto mb-3 h-24 w-auto" />
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-ink">
             <p className="border-y border-metal-deep/50 py-2 font-display text-[15px] uppercase tracking-[0.18em]">{date.weekday}</p>
             <p className="font-display leading-none">
@@ -129,7 +133,7 @@ function Verse({ verse }: { verse: NonNullable<Couple["verse"]> }) {
   return (
     <section className="px-8 pb-14 text-center">
       <Reveal className="mx-auto max-w-md">
-        <Beads />
+        <SilverDiscRow count={5} className="mx-auto h-6 w-auto" />
         <p className="mt-6 font-display text-[19px] italic leading-relaxed text-ink">“{verse.text}”</p>
         <p className="mt-3 text-[13px] uppercase tracking-[0.2em] text-ink-soft">{verse.reference}</p>
       </Reveal>
@@ -176,7 +180,7 @@ function Programme({ couple, t }: { couple: Couple; t: Labels }) {
   return (
     <section className="px-6 py-14 sm:px-12">
       <Reveal>
-        <SectionTitle>{t.programme}</SectionTitle>
+        <SectionTitle icon={<Lute className="mx-auto mb-3 h-24 w-auto -rotate-12" />}>{t.programme}</SectionTitle>
         <ol className="mx-auto mt-8 max-w-sm">
           {couple.events.map((e, i) => (
             <li key={e.title + e.time} className={`flex items-baseline gap-5 py-4 ${i ? "border-t border-dashed border-metal-deep/40" : ""}`}>
@@ -237,7 +241,7 @@ function Rsvp({ couple, t }: { couple: Couple; t: Labels }) {
   return (
     <section className="px-6 py-14 text-center sm:px-12">
       <Reveal>
-        <SectionTitle>{t.rsvpHeading}</SectionTitle>
+        <SectionTitle icon={<Basket className="mx-auto mb-3 h-24 w-auto" />}>{t.rsvpHeading}</SectionTitle>
         <p className="mx-auto mt-6 max-w-xs font-display text-[18px] leading-snug">{t.rsvpMessage}</p>
         <div className="mt-7">
           {couple.sample ? (
@@ -264,12 +268,13 @@ function Closing({ couple, t }: { couple: Couple; t: Labels }) {
   return (
     <footer className="woven text-metal">
       <StripeBand />
-      <div className="px-6 pb-10 pt-12 text-center">
+      <PompomGarland className="mx-auto -mt-px block h-auto w-full max-w-[520px]" />
+      <div className="px-6 pb-10 pt-6 text-center">
         <p className="font-display text-[18px] italic">{t.closing}</p>
         <p className="mt-2 font-display text-[40px] italic leading-tight text-paper">
-          {couple.groom.name} <span className="text-[var(--t-stripe-2)]">&amp;</span> {couple.bride.name}
+          {couple.groom.name} <span className="text-[var(--m-gold,#e3ac2e)]">&amp;</span> {couple.bride.name}
         </p>
-        <Beads className="mt-5" />
+        <SilverDiscRow count={5} className="mx-auto mt-5 h-6 w-auto" />
         <StudioCredit t={t} className="mt-8 text-metal/75" />
       </div>
     </footer>

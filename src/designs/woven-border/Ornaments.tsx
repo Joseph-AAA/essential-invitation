@@ -32,17 +32,6 @@ export function DiamondRow({ className = "", count = 9 }: { className?: string; 
   );
 }
 
-/** A line of silver beads. */
-export function Beads({ className = "", count = 15 }: { className?: string; count?: number }) {
-  return (
-    <svg aria-hidden="true" viewBox={`0 0 ${count * 10} 10`} className={`mx-auto h-[8px] w-auto ${className}`}>
-      {Array.from({ length: count }, (_, i) => (
-        <circle key={i} cx={i * 10 + 5} cy="5" r={i % 2 ? 2.2 : 3.4} fill="url(#ww-silver)" stroke="var(--t-metal-deep)" strokeWidth=".4" />
-      ))}
-    </svg>
-  );
-}
-
 /** Shared gradients, rendered once on the page. */
 export function SvgDefs() {
   return (

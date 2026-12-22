@@ -1,14 +1,15 @@
 import type { ComponentType } from "react";
-import type { Couple, DesignId } from "@/types";
+import type { Couple } from "@/types";
 import { WovenBorder } from "./woven-border/WovenBorder";
 
 export interface DesignProps {
   couple: Couple;
   designName: string;
-  themeName: string;
 }
 
-/** Every layout. Add a folder in src/designs/ and list it here (and in DesignId in src/types.ts). */
-export const designs: Record<DesignId, { name: string; component: ComponentType<DesignProps> }> = {
+/** Every layout. Add a folder in src/designs/ and list it here. */
+export const designs = {
   "woven-border": { name: "Woven Border", component: WovenBorder },
-};
+} satisfies Record<string, { name: string; component: ComponentType<DesignProps> }>;
+
+export type DesignId = keyof typeof designs;

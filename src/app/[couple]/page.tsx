@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { couples, getCouple } from "@/couples";
 import { designs } from "@/designs";
-import { themes, themeStyle } from "@/themes";
 import { formatDate } from "@/lib/date";
 import { coupleUrl } from "@/lib/studio";
+import { ThemeScope } from "@/components/ThemeScope";
 
 /** One page per couple, built ahead of time; any other address is a 404. */
 export const dynamicParams = false;
@@ -34,11 +34,10 @@ export default async function CouplePage({ params }: { params: Promise<{ couple:
   const couple = getCouple((await params).couple);
   if (!couple) notFound();
   const design = designs[couple.design];
-  const theme = themes[couple.theme];
   const Design = design.component;
   return (
-    <div lang={couple.language} style={themeStyle(theme)}>
-      <Design couple={couple} designName={design.name} themeName={theme.name} />
-    </div>
+    <ThemeScope initial={couple.theme} lang={couple.language}>
+      <Design couple={couple} designName={design.name} />
+    </ThemeScope>
   );
 }

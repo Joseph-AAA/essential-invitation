@@ -1,13 +1,14 @@
 import type { Couple } from "@/types";
 
 /**
- * The studio's sample for the Woven Border design in Lisu colours.
+ * The studio's sample for the Woven Border design in Lisu colours
+ * (visitors can switch between the three Lisu themes).
  * The couple is made up; the venue is a real hall so the map works.
  */
 export const essentialLisu: Couple = {
   slug: "essential-lisu",
   design: "woven-border",
-  theme: "lisu",
+  theme: "lisu-wedding-blue",
   language: "en",
   sample: true,
 

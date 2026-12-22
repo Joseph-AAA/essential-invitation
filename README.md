@@ -7,7 +7,8 @@ gets their own address, such as `essential-lisu.crownandsealstudio.com`.
 src/
 ├── couples/          one file per couple, listed in couples/index.ts
 ├── designs/          the layouts (woven-border/ …), listed in designs/index.ts
-├── themes/           the colour sets (lisu.ts …), listed in themes/index.ts
+├── themes/           the colour sets (lisu.ts has 3), listed in themes/index.ts
+├── motifs/           reusable cultural drawings (lisu/: crossbow, lute, basket …)
 ├── i18n/labels.ts    the page's words in English and Burmese
 └── app/[couple]/     the page and its WhatsApp link picture
 public/couples/<slug>/  each couple's music (and later photos)
@@ -29,15 +30,29 @@ their file and their `public/couples/<slug>/` folder, and remove the domain in V
 
 ## Add a colour set or a design
 
-- Colours: copy `src/themes/lisu.ts`, change the colours, add the name to `ThemeId` in
-  `src/types.ts` and to `themes` in `src/themes/index.ts`.
-- Design: make a folder in `src/designs/`, add the name to `DesignId` in `src/types.ts` and
-  to `designs` in `src/designs/index.ts`. Designs use only the theme's colour roles
+- Colours: add a theme to `src/themes/lisu.ts` (or a new file for another culture) and list
+  it in `themes` in `src/themes/index.ts`. Themes with the same `family` appear together in
+  the sample's "Try the colours" picker.
+- Design: make a folder in `src/designs/` and list it in `designs` in `src/designs/index.ts`. Designs use only the theme's colour roles
   (`bg-paper`, `text-accent`, `var(--t-stripe-1)` …), so every design works with every theme.
+
+## Lisu themes
+
+| Theme id | Name | From |
+|---|---|---|
+| `lisu-wedding-blue` | Wedding Blue | today's wedding couples: light blue, black velvet vest, silver discs, red trim |
+| `lisu-festival` | Festival Stripes | cream hemp robes with rainbow stripes, black turbans |
+| `lisu-red` | Red Headdress | red beaded headdress, black jacket, pompoms, bead necklaces |
+
+## Reusing in other projects
+
+`src/motifs/` (drawings) and `src/themes/` (colour sets) depend only on React: copy either
+folder into another project. See `src/motifs/README.md`. `npm run dev` and open `/motifs`
+to see every drawing in every theme (that page is hidden on the live site).
 
 ## Notes
 
-- Samples (`sample: true`) show the "Like this design?" bar, and their RSVP button explains
+- Samples (`sample: true`) show the "Like this design?" bar with the colour picker, and their RSVP button explains
   what it does instead of opening WhatsApp. Real couples' pages are hidden from search engines.
 - `public/couples/essential-lisu/music.wav` is the placeholder tune from the S&N project.
 - The Burmese words in `src/i18n/labels.ts` that are not from the S&N invitation still

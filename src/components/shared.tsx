@@ -6,6 +6,8 @@ import { fill, type Labels } from "@/i18n/labels";
 import { countdownTo, zonedTimeToUtc, type CountdownParts } from "@/lib/date";
 import { whatsappLink } from "@/lib/links";
 import { studio } from "@/lib/studio";
+import { themes } from "@/themes";
+import { ThemePicker, useThemeChoice } from "./ThemeScope";
 
 /** Fades its content up when it scrolls into view. */
 export function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
@@ -129,10 +131,12 @@ export function StudioCredit({ t, className = "" }: { t: Labels; className?: str
 }
 
 /** Bottom bar on the studio's own samples: what this is, and how to order it. */
-export function SampleBar({ t, designName, themeName }: { t: Labels; designName: string; themeName: string }) {
+export function SampleBar({ t, designName }: { t: Labels; designName: string }) {
+  const themeName = themes[useThemeChoice().id].name;
   const message = `Hi ${studio.name}! I saw the ${designName} sample (${themeName} colours) and I'd like this for my wedding — Essential package, RM 229.`;
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white/95 px-4 py-3 text-[#2b2530] shadow-[0_-10px_30px_-12px_rgb(0_0_0/0.35)] backdrop-blur">
+      <ThemePicker label={t.tryColours} className="mx-auto mb-2.5 max-w-xl justify-center border-b border-black/10 pb-2.5" />
       <div className="mx-auto flex max-w-xl items-center gap-3">
         <div className="min-w-0 flex-1 leading-tight">
           <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8a6a3a]">{t.sampleBadge}</p>

@@ -40,6 +40,7 @@ const en = {
   sampleBadge: "Sample invitation",
   sampleText: "Like this design? Essential package · RM 229",
   sampleCta: "Order on WhatsApp",
+  tryColours: "Try the colours:",
   sampleRsvpNote: "In your invitation, this button opens WhatsApp to you, with the guest's reply ready to send.",
 };
 
@@ -79,6 +80,7 @@ const my: Labels = {
   sampleBadge: "နမူနာ ဖိတ်စာ",
   sampleText: "ဒီဒီဇိုင်းကို နှစ်သက်ပါသလား။ Essential ပက်ကေ့ချ် · RM 229",
   sampleCta: "WhatsApp ဖြင့် မှာယူရန်",
+  tryColours: "အရောင် ရွေးကြည့်ရန် -",
   sampleRsvpNote: "သင့်ဖိတ်စာတွင် ဤခလုတ်က ဧည့်သည်၏ အကြောင်းပြန်စာကို အသင့်ရေးပြီး သင့် WhatsApp သို့ ဖွင့်ပေးပါမည်။",
 };
 

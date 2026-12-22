@@ -2,6 +2,7 @@
 
 import type { Couple } from "@/types";
 import type { Labels } from "@/i18n/labels";
+import { Pompom } from "@/motifs/lisu";
 import { SilverSeal } from "./Ornaments";
 
 /** Offsets (in flap units) of the woven stripes that run along the flap's V edge, outermost first. */
@@ -31,8 +32,11 @@ export function Cover({
       }`}
     >
       <p className="ww-cover-text font-display text-[13px] uppercase tracking-[0.4em] text-metal/90">{t.youAreInvited}</p>
+      <p className="ww-cover-text mt-3 font-display text-[clamp(30px,9vw,40px)] italic leading-tight text-paper">
+        {groom.name} <span className="text-[var(--m-gold,#e3ac2e)]">&amp;</span> {bride.name}
+      </p>
 
-      <div className="relative mt-28 w-[min(88vw,420px)]" style={{ perspective: 1200 }}>
+      <div className="relative mt-20 w-[min(88vw,420px)]" style={{ perspective: 1200 }}>
         <div className="ww-float relative aspect-[1.45/1] w-full">
           {/* back */}
           <div className="absolute inset-0 rounded-[5px] bg-paper-deep shadow-[0_30px_60px_-20px_rgb(0_0_0/0.8)]" />
@@ -52,9 +56,6 @@ export function Cover({
             <path d="M0 207 150 150 300 207" fill="var(--t-paper-deep)" opacity=".55" />
             <path d="M0 207 150 150 300 207" fill="none" stroke="var(--t-metal-deep)" strokeWidth=".6" opacity=".6" />
           </svg>
-          <p className="absolute inset-x-0 bottom-[9%] z-20 text-center font-display text-[clamp(13px,3.6vw,16px)] italic text-ink-soft">
-            {groom.name} &amp; {bride.name}
-          </p>
 
           {/* flap: paper with woven stripes along its V edge */}
           <div className="ww-flap absolute inset-x-0 top-0 z-30 h-[62%] origin-top">
@@ -83,6 +84,14 @@ export function Cover({
             className="ww-seal absolute left-1/2 top-[57%] z-40 w-[27%] -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full transition-transform duration-300 hover:scale-105 active:scale-95"
           >
             <span aria-hidden="true" className="ww-seal-glow pointer-events-none absolute inset-[-18%] rounded-full" />
+            {/* two pompoms hanging from the seal, like those on the Lisu headdress */}
+            <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[80%] h-[75%] w-[80%] -translate-x-1/2">
+              <svg viewBox="0 0 60 44" className="absolute inset-0 h-full w-full overflow-visible">
+                <path d="M25 0Q23 16 13 30M35 0Q37 16 47 33" fill="none" stroke="var(--t-accent)" strokeWidth="1.6" />
+              </svg>
+              <Pompom className="absolute left-[4%] top-[54%] w-[32%]" />
+              <Pompom color="#ffffff" className="absolute right-[2%] top-[60%] w-[32%]" />
+            </span>
             <SilverSeal initials={[groom.name[0], bride.name[0]]} className="relative h-auto w-full drop-shadow-[0_4px_8px_rgb(0_0_0/0.45)]" />
           </button>
         </div>

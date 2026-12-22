@@ -3,14 +3,13 @@
  * src/couples/ that fills in this shape (copy an existing one to start).
  */
 
+import type { DesignId } from "@/designs";
+import type { ThemeId } from "@/themes";
+
+export type { DesignId, ThemeId };
+
 /** The page's language. Essential includes one; the labels are in src/i18n/labels.ts. */
 export type Language = "en" | "my";
-
-/** The layouts in src/designs/ (one folder each). */
-export type DesignId = "woven-border";
-
-/** The colour sets in src/themes/ (one file each). */
-export type ThemeId = "lisu";
 
 export interface Person {
   /** Short name used in big type: "Abel". */
