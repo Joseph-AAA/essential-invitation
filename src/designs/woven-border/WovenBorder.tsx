@@ -19,6 +19,7 @@ import { MenuBar, PAGES, type PageId } from "./sections/MenuBar";
 import { StoryPage } from "./sections/StoryPage";
 import { DressCode } from "./sections/DressCode";
 import { DepthScene, askForTilt } from "./scenes/DepthScene";
+import { LanguageButton } from "./sections/LanguageButton";
 
 type Phase = "closed" | "opening" | "leaving" | "open";
 
@@ -40,8 +41,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
     if (saved && saved !== base.language && languages.includes(saved)) setLang(saved);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const switchLanguage = () => {
-    const next = languages[(languages.indexOf(lang) + 1) % languages.length];
+  const chooseLanguage = (next: Language) => {
     setLang(next);
     window.localStorage.setItem(storeKey, next);
   };
@@ -90,25 +90,11 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
     setPhase("opening");
   };
 
-  const other = languages.find((l) => l !== lang);
   return (
     <div lang={lang}>
       <SvgDefs />
-      {other && (
-        <button
-          type="button"
-          onClick={switchLanguage}
-          lang={other}
-          aria-label={labels[other].readIn}
-          title={labels[other].readIn}
-          // With the Signature menu bar it is a round globe button (like the music button), so it fits beside the menu.
-          className={`fixed left-4 top-4 z-[60] inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-metal/40 bg-night/70 text-[14px] text-metal backdrop-blur transition hover:bg-night ${
-            withPages && phase === "open" ? "w-11" : "px-4"
-          }`}
-        >
-          <GlobeIcon /> {!(withPages && phase === "open") && labels[other].languageName}
-        </button>
-      )}
+      {/* With the Signature menu bar it becomes a round globe button, so it fits beside the menu. */}
+      <LanguageButton languages={languages} current={lang} onChange={chooseLanguage} compact={withPages && phase === "open"} />
       {phase !== "open" && <Cover couple={couple} t={t} phase={phase} onOpen={open} />}
       {music.enabled && phase === "open" && <MusicButton playing={music.playing} onToggle={music.toggle} t={t} className="border border-metal/40 bg-night/70 text-metal hover:bg-night" />}
 
@@ -143,15 +129,6 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
 
       {couple.sample && phase === "open" && <SampleBar t={t} designName={designName} pkg={packageInfo[packageOf(couple)]} />}
     </div>
-  );
-}
-
-function GlobeIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" />
-    </svg>
   );
 }
 

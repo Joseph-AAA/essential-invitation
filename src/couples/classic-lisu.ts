@@ -35,11 +35,13 @@ export const classicLisu: Couple = {
   rsvp: { whatsapp: "60169456639", deadline: "2027-04-03" },
 
   // Classic: guests can switch to Burmese. (No verse in Burmese: the couple gives their own wording.)
-  secondLanguage: {
-    language: "my",
-    events: ["မင်္ဂလာ အခမ်းအနား", "နေ့လယ်စာ ဧည့်ခံပွဲ"],
-    verse: null,
-  },
+  translations: [
+    {
+      language: "my",
+      events: ["မင်္ဂလာ အခမ်းအနား", "နေ့လယ်စာ ဧည့်ခံပွဲ"],
+      verse: null,
+    },
+  ],
 
   // The sample shows the drawings in place of the couple's photos.
   gallery: [

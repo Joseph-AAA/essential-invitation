@@ -26,8 +26,11 @@ public/music/           the studio's own music, free for any couple
    `"musician"`, `"arm-in-arm"` or `"dance"`.
    Classic and up also get the online RSVP form (replies saved in Supabase, one per phone number)
    and a photo gallery: put their photos in `public/couples/<slug>/gallery/` and list them in `gallery`.
-   For their second language, fill in `secondLanguage` (event titles, venue, verse… in that
-   language; see `src/couples/classic-lisu.ts`). Guests get an English / မြန်မာ button.
+   For their other languages, add one entry per language to `translations` (event titles,
+   venue, verse… in that language; see `src/couples/signature-lisu.ts`). Classic includes
+   1 more language (a one-tap switch), Signature and up 3 more (a language list); extra
+   entries are ignored. Languages built in: English `en`, Burmese `my`, Chinese `zh`,
+   Malay `ms` (wording in `src/i18n/labels.ts`; the button is `sections/LanguageButton.tsx`).
 3. Music: use a studio tune (`music.src: "/music/gentle-vows.mp3"`), or put the couple's own
    recording or licensed track in `public/couples/<slug>/`, or delete `music`. Never a song
    downloaded from YouTube or elsewhere without a licence.

@@ -10,8 +10,8 @@ import type { ThemeId } from "@/themes";
 
 export type { CouplePose, DesignId, PackageId, ThemeId };
 
-/** The page's language. Essential includes one; the labels are in src/i18n/labels.ts. */
-export type Language = "en" | "my";
+/** A page language: English, Burmese, Chinese, Malay. Labels are in src/i18n/labels.ts. */
+export type Language = "en" | "my" | "zh" | "ms";
 
 export interface Person {
   /** Short name used in big type: "Abel". */
@@ -83,26 +83,32 @@ export interface Couple {
   dressCode?: { text?: string; colours: { name: string; hex: string }[] };
 
   /**
-   * Classic and up: the invitation in a second language, with a switch button
+   * Classic and up: the invitation in more languages, with a language button
    * for guests. Give the wording that changes; anything left out stays as in
    * the main language (names usually stay). `verse: null` hides the verse in
-   * this language.
+   * that language.
    */
-  secondLanguage?: {
-    language: Language;
-    groom?: Partial<Person>;
-    bride?: Partial<Person>;
-    /** Event titles, in the same order as `events`. */
-    events?: string[];
-    venue?: { name?: string; address?: string[] };
-    invitationText?: string;
-    verse?: { text: string; reference: string } | null;
-    /** Story milestones, in the same order as `story`. */
-    story?: { title?: string; date?: string; text?: string }[];
-    /** Dress code wording and colour names (same order as `dressCode.colours`). */
-    dressCode?: { text?: string; colours?: string[] };
-  };
+  translations?: Translation[];
 
   /** Optional background music in public/couples/<slug>/. Starts when the guest opens the envelope. */
   music?: { src: string; volume?: number };
+}
+
+/**
+ * The couple's wording in one more language. Classic includes 1 (2 languages in
+ * all), Signature and up 3 (4 in all); extra ones are ignored.
+ */
+export interface Translation {
+  language: Language;
+  groom?: Partial<Person>;
+  bride?: Partial<Person>;
+  /** Event titles, in the same order as `events`. */
+  events?: string[];
+  venue?: { name?: string; address?: string[] };
+  invitationText?: string;
+  verse?: { text: string; reference: string } | null;
+  /** Story milestones, in the same order as `story`. */
+  story?: { title?: string; date?: string; text?: string }[];
+  /** Dress code wording and colour names (same order as `dressCode.colours`). */
+  dressCode?: { text?: string; colours?: string[] };
 }

@@ -1,19 +1,30 @@
-import type { Couple, Language } from "@/types";
+import type { Couple, Language, Translation } from "@/types";
 import { hasPackage } from "./packages";
 
-/** The languages a guest can switch between: the main one, plus the second (Classic and up). */
+/** How many languages each package includes (the main one counts). */
+function maxLanguages(couple: Couple): number {
+  if (hasPackage(couple, "signature")) return 4;
+  if (hasPackage(couple, "classic")) return 2;
+  return 1;
+}
+
+/** The couple's translations their package includes. */
+function includedTranslations(couple: Couple): Translation[] {
+  return (couple.translations ?? []).filter((tr) => tr.language !== couple.language).slice(0, maxLanguages(couple) - 1);
+}
+
+/** The languages a guest can choose: the main one first. */
 export function languagesOf(couple: Couple): Language[] {
-  const second = hasPackage(couple, "classic") ? couple.secondLanguage?.language : undefined;
-  return second && second !== couple.language ? [couple.language, second] : [couple.language];
+  return [couple.language, ...includedTranslations(couple).map((tr) => tr.language)];
 }
 
 /**
- * The couple's details in the chosen language: the second language's wording
+ * The couple's details in the chosen language: that translation's wording
  * where the couple gave it, the main language's everywhere else.
  */
 export function inLanguage(couple: Couple, lang: Language): Couple {
-  const s = couple.secondLanguage;
-  if (!s || lang !== s.language || !languagesOf(couple).includes(lang)) return couple;
+  const s = includedTranslations(couple).find((tr) => tr.language === lang);
+  if (!s) return couple;
   return {
     ...couple,
     language: lang,

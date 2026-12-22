@@ -14,5 +14,5 @@ export function googleMapsUrl(venue: Couple["venue"]): string {
 }
 
 export function googleMapsEmbedUrl(venue: Couple["venue"], lang: Couple["language"]): string {
-  return `https://maps.google.com/maps?q=${encodeURIComponent(mapsQuery(venue))}&z=16&hl=${lang === "my" ? "my" : "en"}&output=embed`;
+  return `https://maps.google.com/maps?q=${encodeURIComponent(mapsQuery(venue))}&z=16&hl=${lang === "zh" ? "zh-CN" : lang}&output=embed`;
 }

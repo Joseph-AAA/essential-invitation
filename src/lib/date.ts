@@ -64,6 +64,11 @@ export const myNum = (n: number | string) => String(n).replace(/\d/g, (d) => MY_
 const MY_WEEKDAYS = ["တနင်္ဂနွေ", "တနင်္လာ", "အင်္ဂါ", "ဗုဒ္ဓဟူး", "ကြာသပတေး", "သောကြာ", "စနေ"];
 const MY_MONTHS = ["ဇန်နဝါရီ", "ဖေဖော်ဝါရီ", "မတ်", "ဧပြီ", "မေ", "ဇွန်", "ဇူလိုင်", "ဩဂုတ်", "စက်တင်ဘာ", "အောက်တိုဘာ", "နိုဝင်ဘာ", "ဒီဇင်ဘာ"];
 
+/* Chinese and Malay are built in too, for the same reason. */
+const ZH_WEEKDAYS = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+const MS_WEEKDAYS = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
+const MS_MONTHS = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"];
+
 /** A calendar date at the venue: the same day for every guest, whatever their time zone. */
 export function formatDate(date: string, lang: Language): LocalDate {
   const [y, m, d] = date.split("-").map(Number);
@@ -71,17 +76,23 @@ export function formatDate(date: string, lang: Language): LocalDate {
   if (lang === "my") {
     return { weekday: MY_WEEKDAYS[noon.getUTCDay()], day: myNum(d), month: MY_MONTHS[m - 1], year: myNum(y), long: `${myNum(y)} ${MY_MONTHS[m - 1]} ${myNum(d)}` };
   }
+  const wd = noon.getUTCDay();
+  if (lang === "zh") return { weekday: ZH_WEEKDAYS[wd], day: String(d), month: `${m}月`, year: String(y), long: `${y}年${m}月${d}日` };
+  if (lang === "ms") return { weekday: MS_WEEKDAYS[wd], day: String(d), month: MS_MONTHS[m - 1], year: String(y), long: `${d} ${MS_MONTHS[m - 1]} ${y}` };
   const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...o }).format(noon);
   const month = fmt({ month: "long" });
   return { weekday: fmt({ weekday: "long" }), day: String(d), month, year: String(y), long: `${d} ${month} ${y}` };
 }
 
-/** "10:00" → "10:00 AM" / "နံနက် ၁၀:၀၀" */
+/** "10:00" → "10:00 AM" / "နံနက် ၁၀:၀၀" / "上午 10:00" / "10:00 pagi" */
 export function formatTime(time: string, lang: Language): string {
   const [hh, mm] = time.split(":").map(Number);
   const mins = String(mm).padStart(2, "0");
   if (lang === "my") return `${hh < 12 ? "နံနက်" : "ညနေ"} ${myNum(hh % 12 || 12)}:${myNum(mins)}`;
-  return `${hh % 12 || 12}:${mins} ${hh < 12 ? "AM" : "PM"}`;
+  const h12 = hh % 12 || 12;
+  if (lang === "zh") return `${hh < 12 ? "上午" : hh < 13 ? "中午" : hh < 18 ? "下午" : "晚上"} ${h12}:${mins}`;
+  if (lang === "ms") return `${h12}:${mins} ${hh < 12 ? "pagi" : hh < 14 ? "tengah hari" : hh < 19 ? "petang" : "malam"}`;
+  return `${h12}:${mins} ${hh < 12 ? "AM" : "PM"}`;
 }
 
 /** Numbers in the page's language (Burmese digits for "my"). */
