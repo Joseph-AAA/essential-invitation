@@ -81,6 +81,8 @@ const en = {
   galleryClose: "Close",
   galleryPrev: "Previous photo",
   galleryNext: "Next photo",
+  languageName: "English",
+  readIn: "Read in English",
 };
 
 export type Labels = typeof en;
@@ -159,6 +161,8 @@ const my: Labels = {
   galleryClose: "ပိတ်ရန်",
   galleryPrev: "ယခင် ဓာတ်ပုံ",
   galleryNext: "နောက် ဓာတ်ပုံ",
+  languageName: "မြန်မာ",
+  readIn: "မြန်မာဘာသာဖြင့် ဖတ်ရန်",
 };
 
 export const labels: Record<Language, Labels> = { en, my };

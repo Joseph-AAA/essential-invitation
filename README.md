@@ -26,6 +26,8 @@ public/music/           the studio's own music, free for any couple
    `"musician"`, `"arm-in-arm"` or `"dance"`.
    Classic and up also get the online RSVP form (replies saved in Supabase, one per phone number)
    and a photo gallery: put their photos in `public/couples/<slug>/gallery/` and list them in `gallery`.
+   For their second language, fill in `secondLanguage` (event titles, venue, verse… in that
+   language; see `src/couples/classic-lisu.ts`). Guests get an English / မြန်မာ button.
 3. Music: use a studio tune (`music.src: "/music/gentle-vows.mp3"`), or put the couple's own
    recording or licensed track in `public/couples/<slug>/`, or delete `music`. Never a song
    downloaded from YouTube or elsewhere without a licence.

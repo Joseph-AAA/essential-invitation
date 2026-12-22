@@ -77,6 +77,23 @@ export interface Couple {
    */
   gallery?: { src: string; alt: string; fit?: "cover" | "contain" }[];
 
+  /**
+   * Classic and up: the invitation in a second language, with a switch button
+   * for guests. Give the wording that changes; anything left out stays as in
+   * the main language (names usually stay). `verse: null` hides the verse in
+   * this language.
+   */
+  secondLanguage?: {
+    language: Language;
+    groom?: Partial<Person>;
+    bride?: Partial<Person>;
+    /** Event titles, in the same order as `events`. */
+    events?: string[];
+    venue?: { name?: string; address?: string[] };
+    invitationText?: string;
+    verse?: { text: string; reference: string } | null;
+  };
+
   /** Optional background music in public/couples/<slug>/. Starts when the guest opens the envelope. */
   music?: { src: string; volume?: number };
 }
