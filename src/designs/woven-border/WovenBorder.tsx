@@ -304,7 +304,7 @@ function Programme({ couple, t }: { couple: Couple; t: Labels }) {
   return (
     <section className="px-6 py-14 sm:px-12">
       {withCouple ? (
-        <div className="mx-auto grid max-w-[880px] items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10">
+        <div className="mx-auto grid items-center justify-center gap-6 md:grid-cols-[auto_auto] md:gap-16 lg:gap-24">
           <Reveal>{times}</Reveal>
           <Reveal delay={0.15}>
             <LisuCouple pose="crossbow" className="mx-auto block h-auto w-[min(56vw,210px)] md:w-[250px]" title={`${couple.groom.name} & ${couple.bride.name}`} />
