@@ -91,14 +91,8 @@ export const signatureLisu: Couple = {
     },
   ],
 
-  // The sample shows the drawings in place of the couple's photos.
-  gallery: [
-    { src: "/couples/classic-lisu/gallery/couple-crossbow.svg", alt: "The bride and groom in Lisu wedding dress; he holds a crossbow, she a basket of flowers", fit: "contain" },
-    { src: "/couples/classic-lisu/gallery/couple-musician.svg", alt: "The groom plays the small Lisu lute beside the bride", fit: "contain" },
-    { src: "/couples/classic-lisu/gallery/couple-arm-in-arm.svg", alt: "The couple arm in arm; she holds a small posy", fit: "contain" },
-    { src: "/couples/classic-lisu/gallery/couple-dance.svg", alt: "The couple dancing, hands joined high", fit: "contain" },
-    { src: "/couples/classic-lisu/gallery/basket.svg", alt: "A woven Lisu basket of white flowers", fit: "contain" },
-  ],
+  // Empty photo frames, so visitors see where their photos go.
+  galleryPlaceholders: 6,
 
   music: { src: "/music/gentle-vows.mp3", volume: 0.5 },
 };
