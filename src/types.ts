@@ -77,6 +77,12 @@ export interface Couple {
    */
   gallery?: { src: string; alt: string; fit?: "cover" | "contain" }[];
 
+  /**
+   * Samples: empty "Your photo here" frames in the gallery (when there are no photos),
+   * so visitors see where their own photos will go.
+   */
+  galleryPlaceholders?: number;
+
   /** Signature and up: the couple's story as milestones, on the "Our Story" page. `image` in public/couples/<slug>/. */
   story?: { title: string; date?: string; text: string; image?: string }[];
   /** Signature and up: the colours guests are asked to wear. */

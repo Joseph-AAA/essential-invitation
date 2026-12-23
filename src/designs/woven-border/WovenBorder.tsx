@@ -7,7 +7,7 @@ import { formatDate, formatTime, localNum } from "@/lib/date";
 import { googleMapsEmbedUrl, googleMapsUrl, wazeUrl, whatsappLink } from "@/lib/links";
 import { MusicButton, PinIcon, Reveal, SampleBar, StudioCredit, WhatsAppIcon, useCountdown, useMusic } from "@/components/shared";
 import { Cover } from "./Cover";
-import { Basket, CrossedCrossbows, Lute, PompomGarland, SilverDiscRow } from "@/motifs/lisu";
+import { Basket, CrossedCrossbows, LisuCouple, Lute, PompomGarland, SilverDiscRow } from "@/motifs/lisu";
 import { addOnInfo, hasPackage, packageInfo, packageOf } from "@/lib/packages";
 import { inLanguage, languagesOf } from "@/lib/language";
 import type { Language } from "@/types";
@@ -71,7 +71,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
 
   // Signature and up: separate pages with a menu bar (#story, #gallery, #rsvp in the address).
   const withPages = hasPackage(couple, "signature");
-  const hasGallery = hasPackage(couple, "classic") && !!couple.gallery?.length;
+  const hasGallery = hasPackage(couple, "classic") && !!(couple.gallery?.length || couple.galleryPlaceholders);
   const pages = PAGES.filter((p) => (p === "story" ? !!couple.story?.length : p === "gallery" ? hasGallery : true));
   const [page, setPage] = useState<PageId>("home");
   useEffect(() => {
@@ -125,7 +125,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
               <Reveal className="ww-col">
                 <SectionTitle>{t.galleryHeading}</SectionTitle>
                 <div className="mt-8">
-                  <Gallery photos={couple.gallery!} t={t} />
+                  <Gallery photos={couple.gallery ?? []} placeholders={couple.galleryPlaceholders} t={t} />
                 </div>
               </Reveal>
             </section>
@@ -281,21 +281,38 @@ function Countdown({ couple, t }: { couple: Couple; t: Labels }) {
   );
 }
 
+/**
+ * The wedding day's times. Classic (not Signature, which has its 3D scene) adds the
+ * couple with the crossbow: beside the times on tablet and desktop, below them on phones.
+ */
 function Programme({ couple, t }: { couple: Couple; t: Labels }) {
   if (!couple.events.length) return null;
+  const withCouple = hasPackage(couple, "classic") && !hasPackage(couple, "signature");
+  const times = (
+    <>
+      <SectionTitle icon={<Lute className="mx-auto mb-3 h-24 w-auto -rotate-12" />}>{t.programme}</SectionTitle>
+      <ol className="mx-auto mt-8 w-fit max-w-full">
+        {couple.events.map((e, i) => (
+          <li key={e.title + e.time} className={`flex items-baseline justify-center gap-5 px-3 py-4 ${i ? "border-t border-dashed border-metal-deep/40" : ""}`}>
+            <span className="shrink-0 whitespace-nowrap font-display text-[19px] font-semibold text-accent">{formatTime(e.time, couple.language)}</span>
+            <span className="font-display text-[20px]">{e.title}</span>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
   return (
     <section className="px-6 py-14 sm:px-12">
-      <Reveal>
-        <SectionTitle icon={<Lute className="mx-auto mb-3 h-24 w-auto -rotate-12" />}>{t.programme}</SectionTitle>
-        <ol className="mx-auto mt-8 w-fit max-w-full">
-          {couple.events.map((e, i) => (
-            <li key={e.title + e.time} className={`flex items-baseline justify-center gap-5 px-3 py-4 ${i ? "border-t border-dashed border-metal-deep/40" : ""}`}>
-              <span className="shrink-0 whitespace-nowrap font-display text-[19px] font-semibold text-accent">{formatTime(e.time, couple.language)}</span>
-              <span className="font-display text-[20px]">{e.title}</span>
-            </li>
-          ))}
-        </ol>
-      </Reveal>
+      {withCouple ? (
+        <div className="mx-auto grid max-w-[880px] items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10">
+          <Reveal>{times}</Reveal>
+          <Reveal delay={0.15}>
+            <LisuCouple pose="crossbow" className="mx-auto block h-auto w-[min(56vw,210px)] md:w-[250px]" title={`${couple.groom.name} & ${couple.bride.name}`} />
+          </Reveal>
+        </div>
+      ) : (
+        <Reveal>{times}</Reveal>
+      )}
     </section>
   );
 }

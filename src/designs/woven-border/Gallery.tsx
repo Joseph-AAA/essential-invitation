@@ -9,8 +9,9 @@ type Photo = NonNullable<Couple["gallery"]>[number];
 /**
  * Classic and up: the couple's photos in a grid; tapping one opens it large,
  * with previous / next (buttons, arrow keys or a swipe) and Esc to close.
+ * With no photos, `placeholders` empty "Your photo here" frames show instead (samples).
  */
-export function Gallery({ photos, t }: { photos: Photo[]; t: Labels }) {
+export function Gallery({ photos, placeholders = 0, t }: { photos: Photo[]; placeholders?: number; t: Labels }) {
   const [open, setOpen] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const touchX = useRef<number | null>(null);
@@ -23,6 +24,8 @@ export function Gallery({ photos, t }: { photos: Photo[]; t: Labels }) {
     if (open !== null && !d.open) d.showModal();
     if (open === null && d.open) d.close();
   }, [open]);
+
+  if (!total && placeholders) return <PhotoFrames count={placeholders} t={t} />;
 
   return (
     <>
@@ -88,5 +91,24 @@ export function Gallery({ photos, t }: { photos: Photo[]; t: Labels }) {
         )}
       </dialog>
     </>
+  );
+}
+
+/** Empty photo frames for samples: a camera and "Your photo here". */
+function PhotoFrames({ count, t }: { count: number; t: Labels }) {
+  return (
+    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
+      {Array.from({ length: count }, (_, i) => (
+        <li key={i} className="grid aspect-square place-items-center rounded-xl border-2 border-dashed border-metal-deep/45 bg-paper-deep/55 text-ink-soft">
+          <span className="flex flex-col items-center gap-2 px-2 text-center">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-8 w-8 opacity-70" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+              <path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h3L9 4.5h6L16.5 7h3A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" />
+              <circle cx="12" cy="13" r="3.8" />
+            </svg>
+            <span className="font-display text-[16px] italic">{t.galleryPlaceholder}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
