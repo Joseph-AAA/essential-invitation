@@ -77,8 +77,9 @@ export function BranchSnow({ side = "left", seed = 3 }: { side?: "left" | "right
 }
 
 /**
- * A small group of pines on a grassy knoll, coming in from the bottom right of the section
- * (under the map in "Venue"). The trees sway gently from their base (.fb-trees in globals.css).
+ * A small group of pines on a grassy knoll, standing behind the "Open in Waze" button (place it
+ * inside a `relative` box round the button) and spreading out to the right. The trees sway
+ * gently from their base (.fb-trees in globals.css).
  */
 export function CornerTrees({ className = "" }: { className?: string }) {
   return (
@@ -87,7 +88,7 @@ export function CornerTrees({ className = "" }: { className?: string }) {
       alt=""
       aria-hidden="true"
       loading="lazy"
-      className={`fb-trees pointer-events-none absolute -bottom-1 -right-[4%] -z-10 aspect-[560/349] h-auto w-[min(62vw,340px)] ${className}`}
+      className={`fb-trees pointer-events-none absolute -bottom-5 left-[38%] -z-10 aspect-[560/349] h-auto w-[min(58vw,300px)] max-w-none ${className}`}
     />
   );
 }

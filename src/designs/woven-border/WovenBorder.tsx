@@ -328,8 +328,7 @@ function Programme({ couple, t, forest }: { couple: Couple; t: Labels; forest: b
 function Venue({ couple, t, forest }: { couple: Couple; t: Labels; forest: boolean }) {
   const { venue } = couple;
   return (
-    <section className={`${forest ? "relative isolate overflow-hidden pb-40 md:pb-16 " : "pb-14 "}bg-paper-deep/60 px-6 pt-14 sm:px-12`}>
-      {forest && <CornerTrees />}
+    <section className={`${forest ? "relative isolate overflow-hidden " : ""}bg-paper-deep/60 px-6 py-14 sm:px-12`}>
       <Reveal className="ww-col">
         <SectionTitle>{t.venueHeading}</SectionTitle>
         <address className="mt-6 text-center font-display text-[18px] not-italic leading-snug">
@@ -357,19 +356,23 @@ function Venue({ couple, t, forest }: { couple: Couple; t: Labels; forest: boole
             target="_blank"
             rel="noopener noreferrer"
             aria-label={fill(t.mapsButtonLabel, { name: venue.name })}
-            className="inline-flex items-center gap-2 rounded-full border border-ink/70 px-6 py-3 text-[14.5px] text-ink transition hover:bg-ink hover:text-paper"
+            className={`inline-flex items-center gap-2 rounded-full border border-ink/70 px-6 py-3 text-[14.5px] text-ink transition hover:bg-ink hover:text-paper ${forest ? "bg-paper" : ""}`}
           >
             <PinIcon /> {t.mapsButton}
           </a>
-          <a
-            href={wazeUrl(venue)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={fill(t.wazeButtonLabel, { name: venue.name })}
-            className="inline-flex items-center gap-2 rounded-full border border-ink/70 px-6 py-3 text-[14.5px] text-ink transition hover:bg-ink hover:text-paper"
-          >
-            <WazeIcon /> {t.wazeButton}
-          </a>
+          {/* "Hkakabo Razi": a group of pines stands behind this button, spreading to the right */}
+          <span className="relative inline-flex">
+            {forest && <CornerTrees />}
+            <a
+              href={wazeUrl(venue)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={fill(t.wazeButtonLabel, { name: venue.name })}
+              className={`inline-flex items-center gap-2 rounded-full border border-ink/70 px-6 py-3 text-[14.5px] text-ink transition hover:bg-ink hover:text-paper ${forest ? "bg-paper" : ""}`}
+            >
+              <WazeIcon /> {t.wazeButton}
+            </a>
+          </span>
         </div>
       </Reveal>
     </section>
