@@ -200,11 +200,11 @@ body {
 
 /* Woven Border: the pine branches (scenes/ForestBackdrop.tsx), swaying gently from where they enter (origin set on the element). */
 .fb-branch {
-  animation: fb-sway 7s ease-in-out infinite alternate;
+  animation: fb-sway 3s ease-in-out infinite alternate;
 }
 @keyframes fb-sway {
-  from { transform: rotate(-1deg); }
-  to { transform: rotate(1.2deg); }
+  from { transform: rotate(-1.6deg); }
+  to { transform: rotate(1.8deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .fb-branch { animation: none; }
