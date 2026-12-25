@@ -124,7 +124,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
           )}
           {withPages && page === "story" && <StoryPage couple={couple} t={t} />}
           {hasGallery && (!withPages || page === "gallery") && (
-            <section className={`${forest ? "relative isolate overflow-hidden pt-24 sm:pt-28 " : "pt-14 "}px-5 pb-14 sm:px-10`}>
+            <section className={`${forest ? "relative isolate overflow-hidden pt-32 sm:pt-28 " : "pt-14 "}px-5 pb-14 sm:px-10`}>
               {forest && <ForestBackdrop side="left" seed={31} />}
               {forest && <PineBranch />}
               <Reveal className="ww-col">

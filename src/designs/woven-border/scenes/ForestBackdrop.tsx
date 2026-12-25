@@ -79,7 +79,7 @@ export function PineBranch({ className = "" }: { className?: string }) {
       alt=""
       aria-hidden="true"
       loading="lazy"
-      className={`fb-branch pointer-events-none absolute -left-[3%] -top-2 -z-10 aspect-[600/355] h-auto w-[min(58vw,440px)] opacity-90 ${className}`}
+      className={`fb-branch pointer-events-none absolute -left-[3%] top-2 -z-10 aspect-[600/403] h-auto w-[min(52vw,440px)] opacity-90 ${className}`}
     />
   );
 }
