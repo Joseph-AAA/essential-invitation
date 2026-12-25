@@ -41,7 +41,7 @@ export function ForestBackdrop({ side = "left", seed = 7, className = "" }: { si
       />
       {/* mist lying below the peaks */}
       <div className="absolute inset-x-0 bottom-[14%] h-[34%] bg-[linear-gradient(to_bottom,transparent,color-mix(in_srgb,var(--t-paper)_85%,transparent)_55%,transparent)]" />
-      <img src={IMAGES.pines} alt="" loading="lazy" className="absolute -bottom-[4%] aspect-[321/475] w-auto -scale-x-100 opacity-90" style={{ left: `${front.left}%`, height: `${front.height}%` }} />
+      <img src={IMAGES.pines} alt="" loading="lazy" className="absolute -bottom-[4%] aspect-[406/485] w-auto -scale-x-100 opacity-90" style={{ left: `${front.left}%`, height: `${front.height}%` }} />
     </div>
   );
 }
@@ -58,7 +58,7 @@ export function PineCluster({ side = "right", className = "" }: { side?: "left" 
       alt=""
       aria-hidden="true"
       loading="lazy"
-      className={`pointer-events-none absolute bottom-0 -z-10 aspect-[321/475] h-[clamp(190px,32vw,320px)] w-auto opacity-45 ${side === "right" ? "right-0" : "left-0 -scale-x-100"} ${className}`}
+      className={`pointer-events-none absolute bottom-0 -z-10 aspect-[406/485] h-[clamp(190px,32vw,320px)] w-auto opacity-45 ${side === "right" ? "right-0" : "left-0 -scale-x-100"} ${className}`}
     />
   );
 }
