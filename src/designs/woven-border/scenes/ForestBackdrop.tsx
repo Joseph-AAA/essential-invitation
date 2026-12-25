@@ -45,3 +45,24 @@ export function ForestBackdrop({ side = "left", seed = 7, className = "" }: { si
     </div>
   );
 }
+
+/**
+ * Only the snowy peaks, across the whole width of the section (used behind the verse).
+ * One range on phones; two side by side on wider screens (the second mirrored), so the
+ * mountains keep a gentle size instead of growing huge. Same -z-10 rule as above.
+ */
+export function MountainBand({ className = "" }: { className?: string }) {
+  const mask = "linear-gradient(to top, rgb(0 0 0 / 0.3), #000 22%, #000 55%, transparent)";
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-x-0 bottom-0 -z-10 flex items-end justify-center opacity-60 ${className}`}
+      style={{ maskImage: mask, WebkitMaskImage: mask }}
+    >
+      <img src={IMAGES.peaks} alt="" loading="lazy" className="aspect-[606/177] w-full md:w-[53%]" />
+      <img src={IMAGES.peaks} alt="" loading="lazy" className="-ml-[6%] hidden aspect-[606/177] w-[53%] -scale-x-100 md:block" />
+      {/* mist along the foot of the mountains */}
+      <div className="absolute inset-x-0 bottom-0 h-[45%] bg-[linear-gradient(to_bottom,transparent,color-mix(in_srgb,var(--t-paper)_80%,transparent))]" />
+    </div>
+  );
+}

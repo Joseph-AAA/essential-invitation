@@ -22,7 +22,7 @@ import { DepthScene, askForTilt } from "./scenes/DepthScene";
 import { LanguageButton } from "./sections/LanguageButton";
 import { CalendarCard } from "./sections/CalendarCard";
 import { NightMountain } from "./scenes/NightMountain";
-import { ForestBackdrop } from "./scenes/ForestBackdrop";
+import { ForestBackdrop, MountainBand } from "./scenes/ForestBackdrop";
 import { PEAK_SPACE as DRAWN_PEAK_SPACE, PutaoDrawing } from "./scenes/PutaoDrawing";
 import { PEAK_SPACE as PAINTED_PEAK_SPACE, PutaoPainting } from "./scenes/PutaoPainting";
 
@@ -246,8 +246,8 @@ function Hero({ couple, t, shown, forest }: { couple: Couple; t: Labels; shown: 
 
 function Verse({ verse, forest }: { verse: NonNullable<Couple["verse"]>; forest: boolean }) {
   return (
-    <section className={`${forest ? "relative isolate overflow-hidden " : ""}px-8 pb-14 text-center`}>
-      {forest && <ForestBackdrop side="left" seed={5} />}
+    <section className={`${forest ? "relative isolate overflow-hidden pb-24 sm:pb-20 " : "pb-14 "}px-8 text-center`}>
+      {forest && <MountainBand />}
       <Reveal className="mx-auto max-w-md">
         <SilverDiscRow count={5} className="mx-auto h-6 w-auto" />
         <p className="mt-6 font-display text-[19px] italic leading-relaxed text-ink">“{verse.text}”</p>
