@@ -224,13 +224,14 @@ body {
   from { transform: rotate(-7deg); }
   to { transform: rotate(7deg); }
 }
+/* The trees lean (skew) rather than turn, so their straight foot stays flat on the section's edge. */
 .fb-trees {
-  transform-origin: 70% 100%;
+  transform-origin: 50% 100%;
   animation: fb-trees-sway 3.4s ease-in-out infinite alternate;
 }
 @keyframes fb-trees-sway {
-  from { transform: rotate(-1.2deg); }
-  to { transform: rotate(1.2deg); }
+  from { transform: skewX(-2deg); }
+  to { transform: skewX(2deg); }
 }
 .fb-bloom {
   rotate: var(--fb-rot);

@@ -329,6 +329,8 @@ function Venue({ couple, t, forest }: { couple: Couple; t: Labels; forest: boole
   const { venue } = couple;
   return (
     <section className={`${forest ? "relative isolate overflow-hidden " : ""}bg-paper-deep/60 px-6 py-14 sm:px-12`}>
+      {/* "Hkakabo Razi" on wider screens: the pines stand at the bottom right corner */}
+      {forest && <CornerTrees className="-right-6 bottom-0 hidden w-[340px] md:block" />}
       <Reveal className="ww-col">
         <SectionTitle>{t.venueHeading}</SectionTitle>
         <address className="mt-6 text-center font-display text-[18px] not-italic leading-snug">
@@ -360,9 +362,10 @@ function Venue({ couple, t, forest }: { couple: Couple; t: Labels; forest: boole
           >
             <PinIcon /> {t.mapsButton}
           </a>
-          {/* "Hkakabo Razi": a group of pines stands behind this button, spreading to the right */}
+          {/* "Hkakabo Razi" on phones: pines stand behind this button, spreading right, their grass on the
+              section's bottom edge (56px below: the section's pb-14) */}
           <span className="relative inline-flex">
-            {forest && <CornerTrees />}
+            {forest && <CornerTrees className="-bottom-14 left-[38%] w-[min(58vw,300px)] md:hidden" />}
             <a
               href={wazeUrl(venue)}
               target="_blank"

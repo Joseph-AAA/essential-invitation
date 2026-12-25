@@ -77,10 +77,10 @@ export function BranchSnow({ side = "left", seed = 3 }: { side?: "left" | "right
 }
 
 /**
- * A small group of pines on a grassy knoll, standing behind the "Open in Waze" button (place it
- * inside a `relative` box round the button) and spreading out to the right; its grass reaches
- * down to the bottom of the section (the 56px of the section's pb-14). The trees sway
- * gently from their base (.fb-trees in globals.css).
+ * A small group of pines on a grassy knoll, its foot cut straight so it stands on the section's
+ * bottom edge (Venue). Where it stands is given by `className`: on phones behind the
+ * "Open in Waze" button, on wider screens at the right edge (see Venue in WovenBorder.tsx).
+ * The trees sway gently from their base (.fb-trees in globals.css).
  */
 export function CornerTrees({ className = "" }: { className?: string }) {
   return (
@@ -89,7 +89,7 @@ export function CornerTrees({ className = "" }: { className?: string }) {
       alt=""
       aria-hidden="true"
       loading="lazy"
-      className={`fb-trees pointer-events-none absolute -bottom-[57px] left-[38%] -z-10 aspect-[560/349] h-auto w-[min(58vw,300px)] max-w-none ${className}`}
+      className={`fb-trees pointer-events-none absolute -z-10 aspect-[560/323] h-auto max-w-none ${className}`}
     />
   );
 }
