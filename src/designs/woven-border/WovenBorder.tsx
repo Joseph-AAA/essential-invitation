@@ -247,7 +247,7 @@ function Hero({ couple, t, shown, forest }: { couple: Couple; t: Labels; shown: 
 function Verse({ verse, forest }: { verse: NonNullable<Couple["verse"]>; forest: boolean }) {
   return (
     <section className={`${forest ? "relative isolate overflow-hidden " : ""}px-8 pb-14 text-center`}>
-      {forest && <ForestBackdrop side="left" seed={5} className="w-[min(70%,460px)]" />}
+      {forest && <ForestBackdrop side="left" seed={5} />}
       <Reveal className="mx-auto max-w-md">
         <SilverDiscRow count={5} className="mx-auto h-6 w-auto" />
         <p className="mt-6 font-display text-[19px] italic leading-relaxed text-ink">“{verse.text}”</p>
