@@ -141,9 +141,9 @@ function Sprig({ size }: { size: number }) {
 }
 
 /**
- * Leaves and flowers scattered around the edges of the RSVP form, peeking out from behind it.
- * Place inside a `relative` box around the form; they are drawn at -z-10 (behind the form
- * card) and drift gently (.fb-bloom in globals.css; still for people who ask for less motion).
+ * Leaves and flowers scattered around the edges of the RSVP form, resting on its border.
+ * Place inside a `relative` box around the form; they are drawn in front of the card (fully
+ * visible; they never take taps) and drift gently (.fb-bloom in globals.css; still for people who ask for less motion).
  */
 export function Blooms({ count = 14, seed = 5 }: { count?: number; seed?: number }) {
   const r = seeded(seed);
@@ -151,7 +151,7 @@ export function Blooms({ count = 14, seed = 5 }: { count?: number; seed?: number
     // Walk round the card: left edge, right edge, then the corners; each item sits just outside the edge.
     const spot = i % 4;
     const along = 4 + r() * 92;
-    const out = -5 + r() * 6; // % beyond the edge
+    const out = -7 + r() * 6; // % beyond the edge: mostly outside, so they never cover a field
     const pos =
       spot === 0 ? { left: `${out}%`, top: `${along}%` }
       : spot === 1 ? { right: `${out}%`, top: `${along}%` }
@@ -162,7 +162,7 @@ export function Blooms({ count = 14, seed = 5 }: { count?: number; seed?: number
     return { pos, kind, size, rot: Math.round(r() * 360), delay: (-r() * 6).toFixed(1), seconds: (5 + r() * 4).toFixed(1) };
   });
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]">
       {items.map((it, i) => (
         <span key={i} className="fb-bloom absolute" style={{ ...it.pos, ["--fb-rot" as string]: `${it.rot}deg`, animationDelay: `${it.delay}s`, animationDuration: `${it.seconds}s` }}>
           {it.kind < 0.4 ? <Flower size={it.size} /> : it.kind < 0.75 ? <Leaf size={it.size + 6} dark={it.kind > 0.6} /> : <Sprig size={it.size + 8} />}
