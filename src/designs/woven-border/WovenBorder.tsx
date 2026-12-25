@@ -115,7 +115,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
           {withPages && <MenuBar page={page} onChange={goTo} t={t} pages={pages} />}
           {(!withPages || page === "home") && (
             <>
-              <Hero couple={couple} t={t} shown={phase === "leaving" || phase === "open"} forest={forest} />
+              <Hero couple={couple} t={t} shown={phase === "leaving" || phase === "open"} />
               {couple.verse && <Verse verse={couple.verse} forest={forest} />}
               <Countdown couple={couple} t={t} />
               <Programme couple={couple} t={t} forest={forest} />
@@ -189,7 +189,7 @@ function SectionTitle({ children, icon }: { children: ReactNode; icon?: ReactNod
   );
 }
 
-function Hero({ couple, t, shown, forest }: { couple: Couple; t: Labels; shown: boolean; forest: boolean }) {
+function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean }) {
   const { groom, bride } = couple;
   const classic = hasPackage(couple, "classic");
   const signature = hasPackage(couple, "signature");
@@ -199,8 +199,7 @@ function Hero({ couple, t, shown, forest }: { couple: Couple; t: Labels; shown: 
   return (
     <section className="relative">
       <StripeBand />
-      <div className={`relative ${forest ? "isolate overflow-hidden" : ""}`}>
-        {forest && <ForestBackdrop side="right" seed={11} />}
+      <div className="relative">
         {backdrop === "painted" && <PutaoPainting />}
         {backdrop === "drawn" && <PutaoDrawing />}
         <div
@@ -381,8 +380,8 @@ function Rsvp({ couple, t, forest }: { couple: Couple; t: Labels; forest: boolea
   const message = fill(t.rsvpWhatsapp, { couple: `${couple.groom.name} & ${couple.bride.name}`, date: date.long });
   const button = "inline-flex items-center gap-2.5 rounded-full bg-accent px-8 py-3.5 text-[15.5px] font-medium text-paper shadow-[0_12px_24px_-12px_var(--t-accent)] transition hover:bg-accent-deep";
   return (
-    <section className={`${forest ? "relative isolate overflow-hidden " : ""}px-6 py-14 text-center sm:px-12`}>
-      {forest && <ForestBackdrop side="left" seed={59} />}
+    <section className={`${forest ? "relative isolate overflow-hidden pb-28 sm:pb-24 " : "pb-14 "}px-6 pt-14 text-center sm:px-12`}>
+      {forest && <MountainBand />}
       <Reveal>
         <SectionTitle icon={<Basket className="mx-auto mb-3 h-24 w-auto" />}>{t.rsvpHeading}</SectionTitle>
         {hasPackage(couple, "classic") ? (
