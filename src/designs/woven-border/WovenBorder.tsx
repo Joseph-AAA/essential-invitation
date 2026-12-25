@@ -22,7 +22,7 @@ import { DepthScene, askForTilt } from "./scenes/DepthScene";
 import { LanguageButton } from "./sections/LanguageButton";
 import { CalendarCard } from "./sections/CalendarCard";
 import { NightMountain } from "./scenes/NightMountain";
-import { ForestBackdrop, MountainBand } from "./scenes/ForestBackdrop";
+import { ForestBackdrop, MountainBand, PineCluster } from "./scenes/ForestBackdrop";
 import { PEAK_SPACE as DRAWN_PEAK_SPACE, PutaoDrawing } from "./scenes/PutaoDrawing";
 import { PEAK_SPACE as PAINTED_PEAK_SPACE, PutaoPainting } from "./scenes/PutaoPainting";
 
@@ -308,7 +308,7 @@ function Programme({ couple, t, forest }: { couple: Couple; t: Labels; forest: b
   );
   return (
     <section className={`${forest ? "relative isolate overflow-hidden " : ""}px-6 py-14 sm:px-12`}>
-      {forest && <ForestBackdrop side="right" seed={23} />}
+      {forest && <PineCluster side="right" />}
       {withCouple ? (
         <div className="mx-auto grid items-center justify-center gap-6 md:grid-cols-[auto_auto] md:gap-16 lg:gap-24">
           <Reveal>{times}</Reveal>
