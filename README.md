@@ -67,6 +67,7 @@ using that design (check with `npm run dev`, then push).
 | Essential hero: drawn Hkakabo Razi above Putao, falling snow | `src/designs/woven-border/scenes/PutaoDrawing.tsx`: `PEAK_SPACE`, `COLOURS`, `SNOW` at the top |
 | Falling snow (cover and mountain scenes) | `src/designs/woven-border/scenes/Snowfall.tsx`: `DEFAULT_SNOW`; the cover's amount is `COVER_SNOW` in `Cover.tsx` |
 | Closing: Hkakabo Razi at night with moon and stars | `src/designs/woven-border/scenes/NightMountain.tsx`: `STARS`, `HEIGHT`, `COLOURS` |
+| Classic "Hkakabo Razi": soft forest and mountain shades behind the sections | `src/designs/woven-border/scenes/ForestBackdrop.tsx`: colours at the top; each section's `side` and `seed` in `WovenBorder.tsx` |
 | Date as a calendar card | `src/designs/woven-border/sections/CalendarCard.tsx` |
 | Venue buttons (Google Maps, Waze) | `Venue` in `WovenBorder.tsx`; links in `src/lib/links.ts` |
 | Painted Hkakabo Razi hero (`paintedHero: true` in the couple's file: the +RM 50 Essential add-on, or Classic's "Hkakabo Razi" design) | `src/designs/woven-border/scenes/PutaoPainting.tsx`: `IMAGE`, `FOCUS`, `PEAK_SPACE`, `VEIL`, `SNOW` (`on: false` turns snow off); paintings in `public/scenes/` (wide for computers, tall for phones; full-size originals in `design-sources/`); snow and mist animations in `globals.css` (`pz-*`) |

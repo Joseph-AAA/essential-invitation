@@ -22,6 +22,7 @@ import { DepthScene, askForTilt } from "./scenes/DepthScene";
 import { LanguageButton } from "./sections/LanguageButton";
 import { CalendarCard } from "./sections/CalendarCard";
 import { NightMountain } from "./scenes/NightMountain";
+import { ForestBackdrop } from "./scenes/ForestBackdrop";
 import { PEAK_SPACE as DRAWN_PEAK_SPACE, PutaoDrawing } from "./scenes/PutaoDrawing";
 import { PEAK_SPACE as PAINTED_PEAK_SPACE, PutaoPainting } from "./scenes/PutaoPainting";
 
@@ -72,6 +73,8 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
   // Signature and up: separate pages with a menu bar (#story, #gallery, #rsvp in the address).
   const withPages = hasPackage(couple, "signature");
   const hasGallery = hasPackage(couple, "classic") && !!(couple.gallery?.length || couple.galleryPlaceholders);
+  // Classic "Hkakabo Razi": soft forest and mountain shades behind the sections.
+  const forest = hasPackage(couple, "classic") && !hasPackage(couple, "signature") && !!couple.paintedHero;
   const pages = PAGES.filter((p) => (p === "story" ? !!couple.story?.length : p === "gallery" ? hasGallery : true));
   const [page, setPage] = useState<PageId>("home");
   useEffect(() => {
@@ -112,16 +115,17 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
           {withPages && <MenuBar page={page} onChange={goTo} t={t} pages={pages} />}
           {(!withPages || page === "home") && (
             <>
-              <Hero couple={couple} t={t} shown={phase === "leaving" || phase === "open"} />
-              {couple.verse && <Verse verse={couple.verse} />}
+              <Hero couple={couple} t={t} shown={phase === "leaving" || phase === "open"} forest={forest} />
+              {couple.verse && <Verse verse={couple.verse} forest={forest} />}
               <Countdown couple={couple} t={t} />
-              <Programme couple={couple} t={t} />
+              <Programme couple={couple} t={t} forest={forest} />
               {withPages && <DressCode couple={couple} t={t} title={(text) => <SectionTitle>{text}</SectionTitle>} />}
             </>
           )}
           {withPages && page === "story" && <StoryPage couple={couple} t={t} />}
           {hasGallery && (!withPages || page === "gallery") && (
-            <section className="px-5 py-14 sm:px-10">
+            <section className={`${forest ? "relative isolate overflow-hidden " : ""}px-5 py-14 sm:px-10`}>
+              {forest && <ForestBackdrop side="left" seed={31} />}
               <Reveal className="ww-col">
                 <SectionTitle>{t.galleryHeading}</SectionTitle>
                 <div className="mt-8">
@@ -130,8 +134,8 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
               </Reveal>
             </section>
           )}
-          {(!withPages || page === "home") && <Venue couple={couple} t={t} />}
-          {(!withPages || page === "rsvp") && <Rsvp couple={couple} t={t} />}
+          {(!withPages || page === "home") && <Venue couple={couple} t={t} forest={forest} />}
+          {(!withPages || page === "rsvp") && <Rsvp couple={couple} t={t} forest={forest} />}
           <Closing couple={couple} t={t} />
         </div>
       </main>
@@ -185,7 +189,7 @@ function SectionTitle({ children, icon }: { children: ReactNode; icon?: ReactNod
   );
 }
 
-function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean }) {
+function Hero({ couple, t, shown, forest }: { couple: Couple; t: Labels; shown: boolean; forest: boolean }) {
   const { groom, bride } = couple;
   const classic = hasPackage(couple, "classic");
   const signature = hasPackage(couple, "signature");
@@ -195,7 +199,8 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
   return (
     <section className="relative">
       <StripeBand />
-      <div className="relative">
+      <div className={`relative ${forest ? "isolate overflow-hidden" : ""}`}>
+        {forest && <ForestBackdrop side="right" seed={11} />}
         {backdrop === "painted" && <PutaoPainting />}
         {backdrop === "drawn" && <PutaoDrawing />}
         <div
@@ -239,9 +244,10 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
   );
 }
 
-function Verse({ verse }: { verse: NonNullable<Couple["verse"]> }) {
+function Verse({ verse, forest }: { verse: NonNullable<Couple["verse"]>; forest: boolean }) {
   return (
-    <section className="px-8 pb-14 text-center">
+    <section className={`${forest ? "relative isolate overflow-hidden " : ""}px-8 pb-14 text-center`}>
+      {forest && <ForestBackdrop side="left" seed={5} className="w-[min(70%,460px)]" />}
       <Reveal className="mx-auto max-w-md">
         <SilverDiscRow count={5} className="mx-auto h-6 w-auto" />
         <p className="mt-6 font-display text-[19px] italic leading-relaxed text-ink">“{verse.text}”</p>
@@ -285,7 +291,7 @@ function Countdown({ couple, t }: { couple: Couple; t: Labels }) {
  * The wedding day's times. Classic (not Signature, which has its 3D scene) adds the
  * couple with the crossbow: beside the times on tablet and desktop, below them on phones.
  */
-function Programme({ couple, t }: { couple: Couple; t: Labels }) {
+function Programme({ couple, t, forest }: { couple: Couple; t: Labels; forest: boolean }) {
   if (!couple.events.length) return null;
   const withCouple = hasPackage(couple, "classic") && !hasPackage(couple, "signature");
   const times = (
@@ -302,7 +308,8 @@ function Programme({ couple, t }: { couple: Couple; t: Labels }) {
     </>
   );
   return (
-    <section className="px-6 py-14 sm:px-12">
+    <section className={`${forest ? "relative isolate overflow-hidden " : ""}px-6 py-14 sm:px-12`}>
+      {forest && <ForestBackdrop side="right" seed={23} />}
       {withCouple ? (
         <div className="mx-auto grid items-center justify-center gap-6 md:grid-cols-[auto_auto] md:gap-16 lg:gap-24">
           <Reveal>{times}</Reveal>
@@ -317,10 +324,11 @@ function Programme({ couple, t }: { couple: Couple; t: Labels }) {
   );
 }
 
-function Venue({ couple, t }: { couple: Couple; t: Labels }) {
+function Venue({ couple, t, forest }: { couple: Couple; t: Labels; forest: boolean }) {
   const { venue } = couple;
   return (
-    <section className="bg-paper-deep/60 px-6 py-14 sm:px-12">
+    <section className={`${forest ? "relative isolate overflow-hidden " : ""}bg-paper-deep/60 px-6 py-14 sm:px-12`}>
+      {forest && <ForestBackdrop side="right" seed={47} />}
       <Reveal className="ww-col">
         <SectionTitle>{t.venueHeading}</SectionTitle>
         <address className="mt-6 text-center font-display text-[18px] not-italic leading-snug">
@@ -367,13 +375,14 @@ function Venue({ couple, t }: { couple: Couple; t: Labels }) {
   );
 }
 
-function Rsvp({ couple, t }: { couple: Couple; t: Labels }) {
+function Rsvp({ couple, t, forest }: { couple: Couple; t: Labels; forest: boolean }) {
   const [showNote, setShowNote] = useState(false);
   const date = formatDate(couple.date, couple.language);
   const message = fill(t.rsvpWhatsapp, { couple: `${couple.groom.name} & ${couple.bride.name}`, date: date.long });
   const button = "inline-flex items-center gap-2.5 rounded-full bg-accent px-8 py-3.5 text-[15.5px] font-medium text-paper shadow-[0_12px_24px_-12px_var(--t-accent)] transition hover:bg-accent-deep";
   return (
-    <section className="px-6 py-14 text-center sm:px-12">
+    <section className={`${forest ? "relative isolate overflow-hidden " : ""}px-6 py-14 text-center sm:px-12`}>
+      {forest && <ForestBackdrop side="left" seed={59} />}
       <Reveal>
         <SectionTitle icon={<Basket className="mx-auto mb-3 h-24 w-auto" />}>{t.rsvpHeading}</SectionTitle>
         {hasPackage(couple, "classic") ? (
