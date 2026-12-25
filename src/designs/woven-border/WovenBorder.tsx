@@ -22,7 +22,7 @@ import { DepthScene, askForTilt } from "./scenes/DepthScene";
 import { LanguageButton } from "./sections/LanguageButton";
 import { CalendarCard } from "./sections/CalendarCard";
 import { NightMountain } from "./scenes/NightMountain";
-import { ForestBackdrop, MountainBand, PineCluster } from "./scenes/ForestBackdrop";
+import { ForestBackdrop, MountainBand } from "./scenes/ForestBackdrop";
 import { PEAK_SPACE as DRAWN_PEAK_SPACE, PutaoDrawing } from "./scenes/PutaoDrawing";
 import { PEAK_SPACE as PAINTED_PEAK_SPACE, PutaoPainting } from "./scenes/PutaoPainting";
 
@@ -118,7 +118,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
               <Hero couple={couple} t={t} shown={phase === "leaving" || phase === "open"} />
               {couple.verse && <Verse verse={couple.verse} forest={forest} />}
               <Countdown couple={couple} t={t} />
-              <Programme couple={couple} t={t} forest={forest} />
+              <Programme couple={couple} t={t} />
               {withPages && <DressCode couple={couple} t={t} title={(text) => <SectionTitle>{text}</SectionTitle>} />}
             </>
           )}
@@ -290,7 +290,7 @@ function Countdown({ couple, t }: { couple: Couple; t: Labels }) {
  * The wedding day's times. Classic (not Signature, which has its 3D scene) adds the
  * couple with the crossbow: beside the times on tablet and desktop, below them on phones.
  */
-function Programme({ couple, t, forest }: { couple: Couple; t: Labels; forest: boolean }) {
+function Programme({ couple, t }: { couple: Couple; t: Labels }) {
   if (!couple.events.length) return null;
   const withCouple = hasPackage(couple, "classic") && !hasPackage(couple, "signature");
   const times = (
@@ -307,8 +307,7 @@ function Programme({ couple, t, forest }: { couple: Couple; t: Labels; forest: b
     </>
   );
   return (
-    <section className={`${forest ? "relative isolate overflow-hidden " : ""}px-6 py-14 sm:px-12`}>
-      {forest && <PineCluster side="right" />}
+    <section className="px-6 py-14 sm:px-12">
       {withCouple ? (
         <div className="mx-auto grid items-center justify-center gap-6 md:grid-cols-[auto_auto] md:gap-16 lg:gap-24">
           <Reveal>{times}</Reveal>
