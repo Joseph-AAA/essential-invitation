@@ -21,6 +21,7 @@ import { DressCode } from "./sections/DressCode";
 import { DepthScene, askForTilt } from "./scenes/DepthScene";
 import { LanguageButton } from "./sections/LanguageButton";
 import { CalendarCard } from "./sections/CalendarCard";
+import { Words, letters } from "./sections/TextFx";
 import { NightMountain } from "./scenes/NightMountain";
 import { Blooms, BranchSnow, CornerTrees, MountainBand, PineBranch } from "./scenes/ForestBackdrop";
 import { PEAK_SPACE as DRAWN_PEAK_SPACE, PutaoDrawing } from "./scenes/PutaoDrawing";
@@ -108,7 +109,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
       {phase !== "open" && <Cover couple={couple} t={t} phase={phase} onOpen={open} />}
       {music.enabled && phase === "open" && <MusicButton playing={music.playing} onToggle={music.toggle} t={t} className="border border-metal/40 bg-night/70 text-metal hover:bg-night" />}
 
-      <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""}`}>
+      <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""} ${forest ? "fx" : ""}`}>
         {/* The invitation card: full width on phones, framed by the woven background on wider
             screens (.ww-card in globals.css); the content sits in .ww-col. */}
         <div className="ww-card bg-paper text-ink">
@@ -184,7 +185,9 @@ function SectionTitle({ children, icon }: { children: ReactNode; icon?: ReactNod
   return (
     <div className="text-center">
       {icon}
-      <h2 className="font-display text-[30px] font-medium leading-tight text-ink">{children}</h2>
+      <h2 className="font-display text-[30px] font-medium leading-tight text-ink">
+        <Words>{children}</Words>
+      </h2>
       <DiamondRow count={5} className="mt-2.5" />
     </div>
   );
@@ -197,8 +200,15 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
   // Hkakabo Razi behind the names: drawn on Essential, painted with `paintedHero`
   // (the Essential add-on, or Classic's "Hkakabo Razi" design). Otherwise Classic shows the couple, Signature the 3D scene.
   const backdrop = signature ? null : couple.paintedHero ? "painted" : classic ? null : "drawn";
+  // "Hkakabo Razi" (.fx): once the envelope opens (fx-go) the names rise in letter by letter,
+  // then the rest of the hero follows in turn. Each part's --d is its start time.
+  const groomName = letters(groom.name, 0.45);
+  const amp = groomName.end + 0.05;
+  const brideName = letters(bride.name, amp + 0.25);
+  const after = brideName.end + 0.15;
+  const at = (d: number) => ({ ["--d" as string]: `${d.toFixed(2)}s` });
   return (
-    <section className="relative">
+    <section className={`fx-hero relative ${shown ? "fx-go" : ""}`}>
       <StripeBand />
       <div className="relative">
         {backdrop === "painted" && <PutaoPainting />}
@@ -208,17 +218,24 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
           style={backdrop ? { paddingTop: backdrop === "painted" ? PAINTED_PEAK_SPACE : DRAWN_PEAK_SPACE } : undefined}
         >
           <Reveal>
-            <p className={`font-display text-[13px] uppercase tracking-[0.36em] ${backdrop ? "font-semibold text-ink" : "text-ink-soft"}`}>{t.weddingOf}</p>
+            <p className={`fx-rise font-display text-[13px] uppercase tracking-[0.36em] ${backdrop ? "font-semibold text-ink" : "text-ink-soft"}`} style={at(0.15)}>
+              {t.weddingOf}
+            </p>
             {signature ? <DepthScene couple={couple} shown={shown} /> : classic && !backdrop && <CoupleScene couple={couple} shown={shown} />}
             <h1 className="mt-4 font-display font-medium italic leading-[0.95] text-ink">
-              <span className="block text-[clamp(52px,15vw,78px)]">{groom.name}</span>
-              <span className="my-1 block text-[clamp(34px,9vw,46px)] text-accent">&amp;</span>
-              <span className="block text-[clamp(52px,15vw,78px)]">{bride.name}</span>
+              <span className="block text-[clamp(52px,15vw,78px)]">{groomName.node}</span>
+              <span className="fx-rise my-1 block text-[clamp(34px,9vw,46px)] text-accent" style={at(amp)}>
+                &amp;
+              </span>
+              <span className="block text-[clamp(52px,15vw,78px)]">{brideName.node}</span>
             </h1>
-            <DiamondRow className="mt-6" />
+            <div className="fx-rise" style={at(after)}>
+              <DiamondRow className="mt-6" />
+            </div>
           </Reveal>
 
           <Reveal delay={0.1} className="mt-8">
+            <div className="fx-rise" style={at(after + 0.2)}>
             <p className="font-display text-[17px] italic text-ink-soft">{t.togetherWith}</p>
             <div className="mt-5 grid gap-5 sm:grid-cols-2 sm:gap-8">
               {[
@@ -231,12 +248,17 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
                 </div>
               ))}
             </div>
-            <p className="mx-auto mt-6 max-w-sm font-display text-[18px] leading-snug">{couple.invitationText || t.inviteYou}</p>
+            </div>
+            <p className="fx-rise mx-auto mt-6 max-w-sm font-display text-[18px] leading-snug" style={at(after + 0.5)}>
+              {couple.invitationText || t.inviteYou}
+            </p>
           </Reveal>
 
           <Reveal delay={0.15} className="mx-auto mt-9 max-w-md">
-            {classic ? <SilverDiscRow className="mx-auto mb-5 h-6 w-auto" count={5} /> : <CrossedCrossbows className="mx-auto mb-3 h-24 w-auto" />}
-            <CalendarCard couple={couple} t={t} />
+            <div className="fx-rise" style={at(after + 0.8)}>
+              {classic ? <SilverDiscRow className="mx-auto mb-5 h-6 w-auto" count={5} /> : <CrossedCrossbows className="mx-auto mb-3 h-24 w-auto" />}
+              <CalendarCard couple={couple} t={t} />
+            </div>
           </Reveal>
         </div>
       </div>

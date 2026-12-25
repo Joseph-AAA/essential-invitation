@@ -244,3 +244,70 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .fb-basket, .fb-trees, .fb-bloom { animation: none; }
 }
+
+/* ---------- Woven Border "Hkakabo Razi": text that animates in (only inside <main class="fx">) ---------- */
+/* The hero, once the envelope opens (.fx-go): the names letter by letter, then each part in turn (--d). */
+.fx .fx-hero .fx-rise {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.fx .fx-hero.fx-go .fx-rise {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.9s ease var(--d), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--d);
+}
+.fx .fx-letters > span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.35em) rotate(6deg);
+  filter: blur(6px);
+}
+.fx .fx-go .fx-letters > span {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: opacity 0.7s ease var(--d), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--d), filter 0.7s ease var(--d);
+}
+/* Section titles: each word rises up from behind a line as the section scrolls in (sections/TextFx.tsx). */
+.fx .fx-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.04em 0.12em;
+  margin-bottom: -0.12em;
+}
+.fx .fx-word > span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(105%);
+}
+.fx .reveal.is-in .fx-word > span {
+  opacity: 1;
+  transform: none;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--d), opacity 0.6s ease var(--d);
+}
+/* Below the title, the lines of each section come in one after another. */
+.fx section:not(.fx-hero) .reveal > * {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fx section:not(.fx-hero) .reveal.is-in > * {
+  opacity: 1;
+  transform: none;
+}
+.fx section:not(.fx-hero) .reveal.is-in > :nth-child(2) { transition-delay: 0.3s; }
+.fx section:not(.fx-hero) .reveal.is-in > :nth-child(3) { transition-delay: 0.5s; }
+.fx section:not(.fx-hero) .reveal.is-in > :nth-child(4) { transition-delay: 0.7s; }
+.fx section:not(.fx-hero) .reveal.is-in > :nth-child(n + 5) { transition-delay: 0.85s; }
+@media (prefers-reduced-motion: reduce) {
+  .fx .fx-hero .fx-rise,
+  .fx .fx-letters > span,
+  .fx .fx-word > span,
+  .fx section:not(.fx-hero) .reveal > * {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}
