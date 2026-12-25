@@ -197,3 +197,16 @@ body {
   from { opacity: 0.25; }
   to { opacity: 0.95; }
 }
+
+/* Woven Border: the pine branch in "Our moments" (scenes/ForestBackdrop.tsx), swaying gently from where it enters. */
+.fb-branch {
+  transform-origin: 0 20%;
+  animation: fb-sway 7s ease-in-out infinite alternate;
+}
+@keyframes fb-sway {
+  from { transform: rotate(-1deg); }
+  to { transform: rotate(1.2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fb-branch { animation: none; }
+}

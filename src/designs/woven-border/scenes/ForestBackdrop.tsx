@@ -66,3 +66,20 @@ export function MountainBand({ className = "" }: { className?: string }) {
     </div>
   );
 }
+
+/**
+ * A snowy pine branch with cones reaching in from the top left of the section ("Our moments").
+ * It sways very gently (.fb-branch in src/app/globals.css; still for people who ask for less
+ * motion). Same -z-10 rule as above.
+ */
+export function PineBranch({ className = "" }: { className?: string }) {
+  return (
+    <img
+      src="/scenes/pine-branch.webp"
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      className={`fb-branch pointer-events-none absolute -left-[3%] -top-2 -z-10 aspect-[600/355] h-auto w-[min(58vw,440px)] opacity-90 ${className}`}
+    />
+  );
+}

@@ -22,7 +22,7 @@ import { DepthScene, askForTilt } from "./scenes/DepthScene";
 import { LanguageButton } from "./sections/LanguageButton";
 import { CalendarCard } from "./sections/CalendarCard";
 import { NightMountain } from "./scenes/NightMountain";
-import { ForestBackdrop, MountainBand } from "./scenes/ForestBackdrop";
+import { ForestBackdrop, MountainBand, PineBranch } from "./scenes/ForestBackdrop";
 import { PEAK_SPACE as DRAWN_PEAK_SPACE, PutaoDrawing } from "./scenes/PutaoDrawing";
 import { PEAK_SPACE as PAINTED_PEAK_SPACE, PutaoPainting } from "./scenes/PutaoPainting";
 
@@ -124,8 +124,9 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
           )}
           {withPages && page === "story" && <StoryPage couple={couple} t={t} />}
           {hasGallery && (!withPages || page === "gallery") && (
-            <section className={`${forest ? "relative isolate overflow-hidden " : ""}px-5 py-14 sm:px-10`}>
+            <section className={`${forest ? "relative isolate overflow-hidden pt-24 sm:pt-28 " : "pt-14 "}px-5 pb-14 sm:px-10`}>
               {forest && <ForestBackdrop side="left" seed={31} />}
+              {forest && <PineBranch />}
               <Reveal className="ww-col">
                 <SectionTitle>{t.galleryHeading}</SectionTitle>
                 <div className="mt-8">
