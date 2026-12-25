@@ -198,9 +198,8 @@ body {
   to { opacity: 0.95; }
 }
 
-/* Woven Border: the pine branch in "Our moments" (scenes/ForestBackdrop.tsx), swaying gently from where it enters. */
+/* Woven Border: the pine branches (scenes/ForestBackdrop.tsx), swaying gently from where they enter (origin set on the element). */
 .fb-branch {
-  transform-origin: 0 20%;
   animation: fb-sway 7s ease-in-out infinite alternate;
 }
 @keyframes fb-sway {
@@ -209,4 +208,8 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .fb-branch { animation: none; }
+}
+/* The snow under the branches falls on the pale page, so each flake gets a slightly stronger edge. */
+.fb-snow .pz-snow {
+  box-shadow: 0 0 2px 0.5px rgb(70 95 140 / 0.55);
 }

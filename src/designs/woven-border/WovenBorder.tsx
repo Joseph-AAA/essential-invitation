@@ -22,7 +22,7 @@ import { DepthScene, askForTilt } from "./scenes/DepthScene";
 import { LanguageButton } from "./sections/LanguageButton";
 import { CalendarCard } from "./sections/CalendarCard";
 import { NightMountain } from "./scenes/NightMountain";
-import { ForestBackdrop, MountainBand, PineBranch } from "./scenes/ForestBackdrop";
+import { BranchSnow, MountainBand, PineBranch } from "./scenes/ForestBackdrop";
 import { PEAK_SPACE as DRAWN_PEAK_SPACE, PutaoDrawing } from "./scenes/PutaoDrawing";
 import { PEAK_SPACE as PAINTED_PEAK_SPACE, PutaoPainting } from "./scenes/PutaoPainting";
 
@@ -118,21 +118,21 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
               <Hero couple={couple} t={t} shown={phase === "leaving" || phase === "open"} />
               {couple.verse && <Verse verse={couple.verse} forest={forest} />}
               <Countdown couple={couple} t={t} />
-              <Programme couple={couple} t={t} />
+              <Programme couple={couple} t={t} forest={forest} />
               {withPages && <DressCode couple={couple} t={t} title={(text) => <SectionTitle>{text}</SectionTitle>} />}
             </>
           )}
           {withPages && page === "story" && <StoryPage couple={couple} t={t} />}
           {hasGallery && (!withPages || page === "gallery") && (
             <section className={`${forest ? "relative isolate overflow-hidden pt-32 sm:pt-28 " : "pt-14 "}px-5 pb-14 sm:px-10`}>
-              {forest && <ForestBackdrop side="left" seed={31} />}
-              {forest && <PineBranch />}
+              {forest && <PineBranch side="left" />}
               <Reveal className="ww-col">
                 <SectionTitle>{t.galleryHeading}</SectionTitle>
                 <div className="mt-8">
                   <Gallery photos={couple.gallery ?? []} placeholders={couple.galleryPlaceholders} t={t} />
                 </div>
               </Reveal>
+              {forest && <BranchSnow side="left" seed={29} />}
             </section>
           )}
           {(!withPages || page === "home") && <Venue couple={couple} t={t} />}
@@ -291,7 +291,7 @@ function Countdown({ couple, t }: { couple: Couple; t: Labels }) {
  * The wedding day's times. Classic (not Signature, which has its 3D scene) adds the
  * couple with the crossbow: beside the times on tablet and desktop, below them on phones.
  */
-function Programme({ couple, t }: { couple: Couple; t: Labels }) {
+function Programme({ couple, t, forest }: { couple: Couple; t: Labels; forest: boolean }) {
   if (!couple.events.length) return null;
   const withCouple = hasPackage(couple, "classic") && !hasPackage(couple, "signature");
   const times = (
@@ -308,7 +308,8 @@ function Programme({ couple, t }: { couple: Couple; t: Labels }) {
     </>
   );
   return (
-    <section className="px-6 py-14 sm:px-12">
+    <section className={`${forest ? "relative isolate overflow-hidden pt-32 sm:pt-28 " : "pt-14 "}px-6 pb-14 sm:px-12`}>
+      {forest && <PineBranch side="right" />}
       {withCouple ? (
         <div className="mx-auto grid items-center justify-center gap-6 md:grid-cols-[auto_auto] md:gap-16 lg:gap-24">
           <Reveal>{times}</Reveal>
@@ -319,6 +320,7 @@ function Programme({ couple, t }: { couple: Couple; t: Labels }) {
       ) : (
         <Reveal>{times}</Reveal>
       )}
+      {forest && <BranchSnow side="right" seed={17} />}
     </section>
   );
 }

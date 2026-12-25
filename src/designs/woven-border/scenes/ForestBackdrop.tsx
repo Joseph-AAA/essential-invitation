@@ -1,55 +1,33 @@
-import { seeded } from "./Snowfall";
+import { DEFAULT_SNOW, Snowfall } from "./Snowfall";
 
 /**
- * Pine trees and snowy mountains behind a section's content (Classic "Hkakabo Razi"),
- * cut out of the hero painting itself (design-sources/putao-hkakabo-razi-original.png),
- * so they match it: the snowy peaks at the back, mist below them, and the pine cluster
- * in front. The pines are mirrored so the painting's
- * cut edge sits at the outer edge of the section and their soft side faces the middle.
- * Sits at the bottom of the section on one side and fades out towards the top and the middle,
- * so the theme's background still shows and the text stays easy to read.
+ * Winter touches behind the sections of Classic "Hkakabo Razi":
+ * - MountainBand: the snowy peaks cut from the hero painting
+ *   (design-sources/putao-hkakabo-razi-original.png), across the bottom of a section.
+ * - PineBranch: a snowy pine branch reaching in from the top left or top right, swaying gently.
+ * - BranchSnow: snow falling from under a branch down to the bottom of its section.
  *
- * The section must be `relative isolate`: the scene is drawn at -z-10, above the section's
- * background but below its content. Each `seed` moves, sizes and mirrors the pieces a little
- * differently, so the sections don't all look the same.
+ * The section must be `relative isolate overflow-hidden`: mountains and branches are drawn at
+ * -z-10, above the section's background but below its content. The snow falls in front.
  *
- * Easy changes: IMAGES (files in public/scenes/); each section's `side` and `seed` are in WovenBorder.tsx.
+ * Easy changes: the image files (public/scenes/), BRANCH_WIDTH, BRANCH_SNOW.
  */
 
-const IMAGES = { peaks: "/scenes/forest-peaks.webp", pines: "/scenes/forest-pines.webp" };
+const IMAGES = {
+  peaks: "/scenes/forest-peaks.webp",
+  branch: { left: "/scenes/pine-branch.webp", right: "/scenes/pine-branch-right.webp" },
+};
 
-export function ForestBackdrop({ side = "left", seed = 7, className = "" }: { side?: "left" | "right"; seed?: number; className?: string }) {
-  const r = seeded(seed);
-  const peaks = { left: 8 + r() * 14, bottom: 26 + r() * 8, width: 80 + r() * 14, flip: r() > 0.5 };
-  const front = { left: -4 + r() * 4, height: 84 + r() * 12 };
-  // Fade out upwards and towards the middle of the section, with a little ground mist at the
-  // bottom so the trees don't end on a hard line. (On the right the whole scene, mask included,
-  // is mirrored, so "to right" still means towards the middle.)
-  const mask = "linear-gradient(to top, rgb(0 0 0 / 0.3), #000 16%, #000 55%, transparent), linear-gradient(to right, #000 35%, transparent 85%)";
-  return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none absolute bottom-0 -z-10 aspect-[600/270] w-[min(82%,520px)] ${side === "left" ? "left-0" : "right-0 -scale-x-100"} ${className}`}
-      style={{ maskImage: mask, WebkitMaskImage: mask, maskComposite: "intersect", WebkitMaskComposite: "source-in" }}
-    >
-      <img
-        src={IMAGES.peaks}
-        alt=""
-        loading="lazy"
-        className={`absolute h-auto opacity-60 ${peaks.flip ? "-scale-x-100" : ""}`}
-        style={{ left: `${peaks.left}%`, bottom: `${peaks.bottom}%`, width: `${peaks.width}%` }}
-      />
-      {/* mist lying below the peaks */}
-      <div className="absolute inset-x-0 bottom-[14%] h-[34%] bg-[linear-gradient(to_bottom,transparent,color-mix(in_srgb,var(--t-paper)_85%,transparent)_55%,transparent)]" />
-      <img src={IMAGES.pines} alt="" loading="lazy" className="absolute -bottom-[4%] aspect-[406/485] w-auto -scale-x-100 opacity-90" style={{ left: `${front.left}%`, height: `${front.height}%` }} />
-    </div>
-  );
-}
+/** How wide a branch is: about half the screen on phones, up to 440px. */
+const BRANCH_WIDTH = "w-[min(52vw,440px)]";
+
+/** The snow under a branch: fewer, smaller flakes than the hero's. */
+const BRANCH_SNOW = { ...DEFAULT_SNOW, count: 16, maxSize: 4.5, minSeconds: 10, maxSeconds: 20 };
 
 /**
- * Only the snowy peaks, across the whole width of the section (used behind the verse).
+ * Only the snowy peaks, across the whole width of the section (behind the verse and the RSVP).
  * One range on phones; two side by side on wider screens (the second mirrored), so the
- * mountains keep a gentle size instead of growing huge. Same -z-10 rule as above.
+ * mountains keep a gentle size instead of growing huge.
  */
 export function MountainBand({ className = "" }: { className?: string }) {
   const mask = "linear-gradient(to top, rgb(0 0 0 / 0.3), #000 22%, #000 55%, transparent)";
@@ -68,18 +46,32 @@ export function MountainBand({ className = "" }: { className?: string }) {
 }
 
 /**
- * A snowy pine branch with cones reaching in from the top left of the section ("Our moments").
- * It sways very gently (.fb-branch in src/app/globals.css; still for people who ask for less
- * motion). Same -z-10 rule as above.
+ * A snowy pine branch with cones reaching in from the top left ("Our moments") or the top
+ * right ("The wedding day"). It sways very gently from where it enters (.fb-branch in
+ * src/app/globals.css; still for people who ask for less motion).
  */
-export function PineBranch({ className = "" }: { className?: string }) {
+export function PineBranch({ side = "left", className = "" }: { side?: "left" | "right"; className?: string }) {
+  const left = side === "left";
   return (
     <img
-      src="/scenes/pine-branch.webp"
+      src={IMAGES.branch[side]}
       alt=""
       aria-hidden="true"
       loading="lazy"
-      className={`fb-branch pointer-events-none absolute -left-[3%] top-2 -z-10 aspect-[600/403] h-auto w-[min(52vw,440px)] opacity-90 ${className}`}
+      className={`fb-branch ${left ? "-left-[3%] origin-[0_20%]" : "-right-[3%] origin-[100%_20%]"} pointer-events-none absolute top-2 -z-10 h-auto ${left ? "aspect-[600/403]" : "aspect-[600/400]"} ${BRANCH_WIDTH} opacity-90 ${className}`}
     />
+  );
+}
+
+/**
+ * Snow drifting down from under a branch to the bottom of the section. The box starts a little
+ * below the top of the branch and is as wide as it; the flakes fall its full height (100cqh).
+ * People who ask for less motion see no snow (.pz-snow in globals.css).
+ */
+export function BranchSnow({ side = "left", seed = 3 }: { side?: "left" | "right"; seed?: number }) {
+  return (
+    <div aria-hidden="true" className={`fb-snow pointer-events-none absolute bottom-0 top-12 z-[1] [container-type:size] ${side === "left" ? "left-0" : "right-0"} ${BRANCH_WIDTH}`}>
+      <Snowfall height="100cqh" snow={BRANCH_SNOW} seed={seed} />
+    </div>
   );
 }
