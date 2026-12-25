@@ -48,7 +48,7 @@ export const classicPutao: Couple = {
   gallery: [
     { src: "/couples/classic-putao/gallery/01.webp", alt: "The couple in Lisu dress dancing towards each other under a big tree" },
     { src: "/couples/classic-putao/gallery/02.webp", alt: "The couple in a suit and a white wedding gown in a sunlit courtyard" },
-    { src: "/couples/classic-putao/gallery/03.webp", alt: "The bride with a long veil and the groom by a lake railing" },
+    { src: "/couples/classic-putao/gallery/03-lake.webp", alt: "The bride in a deep red gown with a long train and the groom in navy by a lake railing" },
     { src: "/couples/classic-putao/gallery/04.webp", alt: "The couple embracing on a promenade by the lake at sunset, a pink-domed mosque behind" },
     { src: "/couples/classic-putao/gallery/05.webp", alt: "The couple in Lisu dress on the same lakeside promenade at sunset" },
     { src: "/couples/classic-putao/gallery/06.webp", alt: "The couple in Lisu dress in front of the Petronas Twin Towers at dusk" },
