@@ -213,3 +213,33 @@ body {
 .fb-snow .pz-snow {
   box-shadow: 0 0 2px 0.5px rgb(70 95 140 / 0.55);
 }
+
+/* Woven Border "Hkakabo Razi": the basket above RSVP swings from its strap; the trees under the
+   map sway from their base; the leaves and flowers round the form drift (scenes/ForestBackdrop.tsx). */
+.fb-basket {
+  transform-origin: 50% 4%;
+  animation: fb-swing 2.6s ease-in-out infinite alternate;
+}
+@keyframes fb-swing {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(7deg); }
+}
+.fb-trees {
+  transform-origin: 70% 100%;
+  animation: fb-trees-sway 3.4s ease-in-out infinite alternate;
+}
+@keyframes fb-trees-sway {
+  from { transform: rotate(-1.2deg); }
+  to { transform: rotate(1.2deg); }
+}
+.fb-bloom {
+  rotate: var(--fb-rot);
+  animation: fb-drift ease-in-out infinite alternate;
+}
+@keyframes fb-drift {
+  from { transform: translate(0, 0) rotate(-8deg); }
+  to { transform: translate(3px, -5px) rotate(8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fb-basket, .fb-trees, .fb-bloom { animation: none; }
+}

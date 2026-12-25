@@ -22,7 +22,7 @@ import { DepthScene, askForTilt } from "./scenes/DepthScene";
 import { LanguageButton } from "./sections/LanguageButton";
 import { CalendarCard } from "./sections/CalendarCard";
 import { NightMountain } from "./scenes/NightMountain";
-import { BranchSnow, MountainBand, PineBranch } from "./scenes/ForestBackdrop";
+import { Blooms, BranchSnow, CornerTrees, MountainBand, PineBranch } from "./scenes/ForestBackdrop";
 import { PEAK_SPACE as DRAWN_PEAK_SPACE, PutaoDrawing } from "./scenes/PutaoDrawing";
 import { PEAK_SPACE as PAINTED_PEAK_SPACE, PutaoPainting } from "./scenes/PutaoPainting";
 
@@ -135,7 +135,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
               {forest && <BranchSnow side="left" seed={29} />}
             </section>
           )}
-          {(!withPages || page === "home") && <Venue couple={couple} t={t} />}
+          {(!withPages || page === "home") && <Venue couple={couple} t={t} forest={forest} />}
           {(!withPages || page === "rsvp") && <Rsvp couple={couple} t={t} forest={forest} />}
           <Closing couple={couple} t={t} />
         </div>
@@ -325,10 +325,11 @@ function Programme({ couple, t, forest }: { couple: Couple; t: Labels; forest: b
   );
 }
 
-function Venue({ couple, t }: { couple: Couple; t: Labels }) {
+function Venue({ couple, t, forest }: { couple: Couple; t: Labels; forest: boolean }) {
   const { venue } = couple;
   return (
-    <section className="bg-paper-deep/60 px-6 py-14 sm:px-12">
+    <section className={`${forest ? "relative isolate overflow-hidden pb-40 md:pb-16 " : "pb-14 "}bg-paper-deep/60 px-6 pt-14 sm:px-12`}>
+      {forest && <CornerTrees />}
       <Reveal className="ww-col">
         <SectionTitle>{t.venueHeading}</SectionTitle>
         <address className="mt-6 text-center font-display text-[18px] not-italic leading-snug">
@@ -384,9 +385,10 @@ function Rsvp({ couple, t, forest }: { couple: Couple; t: Labels; forest: boolea
     <section className={`${forest ? "relative isolate overflow-hidden pb-28 sm:pb-24 " : "pb-14 "}px-6 pt-14 text-center sm:px-12`}>
       {forest && <MountainBand />}
       <Reveal>
-        <SectionTitle icon={<Basket className="mx-auto mb-3 h-24 w-auto" />}>{t.rsvpHeading}</SectionTitle>
+        <SectionTitle icon={<Basket className={`mx-auto mb-3 h-24 w-auto ${forest ? "fb-basket" : ""}`} />}>{t.rsvpHeading}</SectionTitle>
         {hasPackage(couple, "classic") ? (
-          <div className="mt-8">
+          <div className="relative mx-auto mt-8 max-w-md">
+            {forest && <Blooms />}
             <RsvpForm slug={couple.slug} t={t} whatsappHref={couple.sample ? undefined : whatsappLink(couple.rsvp.whatsapp, message)} />
           </div>
         ) : (

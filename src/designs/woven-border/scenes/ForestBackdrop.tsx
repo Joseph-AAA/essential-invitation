@@ -1,4 +1,4 @@
-import { DEFAULT_SNOW, Snowfall } from "./Snowfall";
+import { DEFAULT_SNOW, Snowfall, seeded } from "./Snowfall";
 
 /**
  * Winter touches behind the sections of Classic "Hkakabo Razi":
@@ -72,6 +72,101 @@ export function BranchSnow({ side = "left", seed = 3 }: { side?: "left" | "right
   return (
     <div aria-hidden="true" className={`fb-snow pointer-events-none absolute bottom-0 top-12 z-[1] [container-type:size] ${side === "left" ? "left-0" : "right-0"} ${BRANCH_WIDTH}`}>
       <Snowfall height="100cqh" snow={BRANCH_SNOW} seed={seed} />
+    </div>
+  );
+}
+
+/**
+ * A small group of pines on a grassy knoll, coming in from the bottom right of the section
+ * (under the map in "Venue"). The trees sway gently from their base (.fb-trees in globals.css).
+ */
+export function CornerTrees({ className = "" }: { className?: string }) {
+  return (
+    <img
+      src="/scenes/venue-trees.webp"
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      className={`fb-trees pointer-events-none absolute -bottom-1 -right-[4%] -z-10 aspect-[560/349] h-auto w-[min(62vw,340px)] ${className}`}
+    />
+  );
+}
+
+/* ---------- leaves and flowers around the RSVP form ---------- */
+
+const PETAL = "#fffdf8";
+const PETAL_EDGE = "#e6dccb";
+const CENTRE = "#e3ac2e";
+const LEAF = "#6f9e5c";
+const LEAF_DARK = "#5f8f4e";
+
+/** A white five-petal flower with a gold centre, like the ones in the basket. */
+function Flower({ size }: { size: number }) {
+  return (
+    <svg viewBox="-10 -10 20 20" width={size} height={size}>
+      {[0, 72, 144, 216, 288].map((r) => (
+        <ellipse key={r} cx="0" cy="-4.6" rx="3" ry="4.6" fill={PETAL} stroke={PETAL_EDGE} strokeWidth=".5" transform={`rotate(${r})`} />
+      ))}
+      <circle r="2.4" fill={CENTRE} />
+    </svg>
+  );
+}
+
+/** A single leaf with its middle vein. */
+function Leaf({ size, dark }: { size: number; dark?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 12" width={size} height={size / 2}>
+      <path d="M1 6C6 -1 17 -1 23 6C17 13 6 13 1 6Z" fill={dark ? LEAF_DARK : LEAF} />
+      <path d="M2 6H21" stroke="#fff" strokeOpacity=".35" strokeWidth=".8" />
+    </svg>
+  );
+}
+
+/** A little sprig: a curved stem, two leaves and a flower at the tip. */
+function Sprig({ size }: { size: number }) {
+  return (
+    <svg viewBox="0 0 30 30" width={size} height={size}>
+      <path d="M4 28Q12 18 22 8" fill="none" stroke={LEAF_DARK} strokeWidth="1.4" strokeLinecap="round" />
+      <ellipse cx="10" cy="19" rx="5" ry="2.2" fill={LEAF} transform="rotate(-70 10 19)" />
+      <ellipse cx="16" cy="15" rx="5" ry="2.2" fill={LEAF_DARK} transform="rotate(10 16 15)" />
+      <g transform="translate(23 7) scale(.55)">
+        {[0, 72, 144, 216, 288].map((r) => (
+          <ellipse key={r} cx="0" cy="-4.6" rx="3" ry="4.6" fill={PETAL} stroke={PETAL_EDGE} strokeWidth=".6" transform={`rotate(${r})`} />
+        ))}
+        <circle r="2.4" fill={CENTRE} />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Leaves and flowers scattered around the edges of the RSVP form, peeking out from behind it.
+ * Place inside a `relative` box around the form; they are drawn at -z-10 (behind the form
+ * card) and drift gently (.fb-bloom in globals.css; still for people who ask for less motion).
+ */
+export function Blooms({ count = 14, seed = 5 }: { count?: number; seed?: number }) {
+  const r = seeded(seed);
+  const items = Array.from({ length: count }, (_, i) => {
+    // Walk round the card: left edge, right edge, then the corners; each item sits just outside the edge.
+    const spot = i % 4;
+    const along = 4 + r() * 92;
+    const out = -5 + r() * 6; // % beyond the edge
+    const pos =
+      spot === 0 ? { left: `${out}%`, top: `${along}%` }
+      : spot === 1 ? { right: `${out}%`, top: `${along}%` }
+      : spot === 2 ? { top: `${-2 + r() * 3}%`, left: `${r() < 0.5 ? 2 + r() * 14 : 84 + r() * 14}%` }
+      : { bottom: `${-2 + r() * 3}%`, left: `${r() < 0.5 ? 2 + r() * 14 : 84 + r() * 14}%` };
+    const kind = r();
+    const size = 18 + r() * 18;
+    return { pos, kind, size, rot: Math.round(r() * 360), delay: (-r() * 6).toFixed(1), seconds: (5 + r() * 4).toFixed(1) };
+  });
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      {items.map((it, i) => (
+        <span key={i} className="fb-bloom absolute" style={{ ...it.pos, ["--fb-rot" as string]: `${it.rot}deg`, animationDelay: `${it.delay}s`, animationDuration: `${it.seconds}s` }}>
+          {it.kind < 0.4 ? <Flower size={it.size} /> : it.kind < 0.75 ? <Leaf size={it.size + 6} dark={it.kind > 0.6} /> : <Sprig size={it.size + 8} />}
+        </span>
+      ))}
     </div>
   );
 }
