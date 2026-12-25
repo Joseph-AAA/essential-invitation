@@ -134,7 +134,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
               </Reveal>
             </section>
           )}
-          {(!withPages || page === "home") && <Venue couple={couple} t={t} forest={forest} />}
+          {(!withPages || page === "home") && <Venue couple={couple} t={t} />}
           {(!withPages || page === "rsvp") && <Rsvp couple={couple} t={t} forest={forest} />}
           <Closing couple={couple} t={t} />
         </div>
@@ -323,11 +323,10 @@ function Programme({ couple, t, forest }: { couple: Couple; t: Labels; forest: b
   );
 }
 
-function Venue({ couple, t, forest }: { couple: Couple; t: Labels; forest: boolean }) {
+function Venue({ couple, t }: { couple: Couple; t: Labels }) {
   const { venue } = couple;
   return (
-    <section className={`${forest ? "relative isolate overflow-hidden " : ""}bg-paper-deep/60 px-6 py-14 sm:px-12`}>
-      {forest && <ForestBackdrop side="right" seed={47} />}
+    <section className="bg-paper-deep/60 px-6 py-14 sm:px-12">
       <Reveal className="ww-col">
         <SectionTitle>{t.venueHeading}</SectionTitle>
         <address className="mt-6 text-center font-display text-[18px] not-italic leading-snug">
