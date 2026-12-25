@@ -47,7 +47,7 @@ export function ForestBackdrop({ side = "left", seed = 7, className = "" }: { si
 }
 
 /**
- * Only the pine cluster, whole and pale, standing at one edge of the section (used in
+ * Only the pine cluster, whole, standing at one edge of the section (used in
  * "The wedding day", beside the couple). The painting's cut edge sits against the section's
  * edge. Same -z-10 rule as above.
  */
@@ -58,7 +58,7 @@ export function PineCluster({ side = "right", className = "" }: { side?: "left" 
       alt=""
       aria-hidden="true"
       loading="lazy"
-      className={`pointer-events-none absolute bottom-0 -z-10 aspect-[406/485] h-[clamp(190px,32vw,320px)] w-auto opacity-45 ${side === "right" ? "right-0" : "left-0 -scale-x-100"} ${className}`}
+      className={`pointer-events-none absolute bottom-0 -z-10 aspect-[406/485] h-[clamp(190px,32vw,320px)] w-auto opacity-90 ${side === "right" ? "right-0" : "left-0 -scale-x-100"} ${className}`}
     />
   );
 }
