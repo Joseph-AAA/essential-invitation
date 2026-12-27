@@ -68,6 +68,7 @@ using that design (check with `npm run dev`, then push).
 | Falling snow (cover and mountain scenes) | `src/designs/woven-border/scenes/Snowfall.tsx`: `DEFAULT_SNOW`; the cover's amount is `COVER_SNOW` in `Cover.tsx` |
 | Closing: Hkakabo Razi at night with moon and stars | `src/designs/woven-border/scenes/NightMountain.tsx`: `STARS`, `HEIGHT`, `COLOURS` |
 | Classic "Hkakabo Razi": snowy peaks behind the verse and RSVP, swaying pine branches with falling snow in "The wedding day" and "Our moments" | `src/designs/woven-border/scenes/ForestBackdrop.tsx`: `BRANCH_WIDTH`, `BRANCH_SNOW` (images `public/scenes/forest-peaks.webp`, `pine-branch*.webp`) |
+| Classic couple design: swaying blossom branches with falling petals in "The wedding day" and "Our moments" | `src/designs/woven-border/scenes/BlossomBackdrop.tsx`: `BRANCH_WIDTH`, `PETALS` (branch images drawn by `scripts/draw-blossom-branch.mjs`) |
 | Date as a calendar card | `src/designs/woven-border/sections/CalendarCard.tsx` |
 | Venue buttons (Google Maps, Waze) | `Venue` in `WovenBorder.tsx`; links in `src/lib/links.ts` |
 | Painted Hkakabo Razi hero (`paintedHero: true` in the couple's file: the +RM 50 Essential add-on, or Classic's "Hkakabo Razi" design) | `src/designs/woven-border/scenes/PutaoPainting.tsx`: `IMAGE`, `FOCUS`, `PEAK_SPACE`, `VEIL`, `SNOW` (`on: false` turns snow off); paintings in `public/scenes/` (wide for computers, tall for phones; full-size originals in `design-sources/`); snow and mist animations in `globals.css` (`pz-*`) |

@@ -94,7 +94,7 @@ export function CornerTrees({ className = "" }: { className?: string }) {
   );
 }
 
-/* ---------- leaves and flowers around the RSVP form ---------- */
+/* ---------- leaves and flowers around the RSVP form (also on the Classic couple design) ---------- */
 
 const PETAL = "#fffdf8";
 const PETAL_EDGE = "#e6dccb";

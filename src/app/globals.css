@@ -214,7 +214,25 @@ body {
   box-shadow: 0 0 2px 0.5px rgb(70 95 140 / 0.55);
 }
 
-/* Woven Border "Hkakabo Razi": the basket above RSVP swings from its strap; the trees under the
+/* Petals falling from the blossom branches of the Classic couple design (scenes/BlossomBackdrop.tsx). */
+.fb-petal {
+  position: absolute;
+  top: -16px;
+  border-radius: 90% 10% 75% 25%;
+  box-shadow: 0 0 1px 0.5px rgb(196 96 120 / 0.35);
+  opacity: 0.9;
+  animation: fb-petal-fall linear infinite;
+}
+@keyframes fb-petal-fall {
+  0% { translate: 0 0; rotate: 0deg; }
+  50% { translate: var(--fb-drift) 50cqh; rotate: calc(var(--fb-turn) * 0.5); }
+  100% { translate: calc(var(--fb-drift) * -0.4) calc(100cqh + 20px); rotate: var(--fb-turn); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fb-petal { display: none; }
+}
+
+/* Woven Border Classic: the basket above RSVP swings from its strap; the trees under the
    map sway from their base; the leaves and flowers round the form drift (scenes/ForestBackdrop.tsx). */
 .fb-basket {
   transform-origin: 50% 4%;
@@ -245,7 +263,7 @@ body {
   .fb-basket, .fb-trees, .fb-bloom { animation: none; }
 }
 
-/* ---------- Woven Border "Hkakabo Razi": text that animates in (only inside <main class="fx">) ---------- */
+/* ---------- Woven Border Classic: text that animates in (only inside <main class="fx">) ---------- */
 /* The hero, once the envelope opens (.fx-go): the names letter by letter, then each part in turn (--d). */
 .fx .fx-hero .fx-rise {
   opacity: 0;

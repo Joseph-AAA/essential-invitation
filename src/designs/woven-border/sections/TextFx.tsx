@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 
 /**
- * Text that animates in (Classic "Hkakabo Razi": the styles are under `.fx` in src/app/globals.css,
+ * Text that animates in (Classic: the styles are under `.fx` in src/app/globals.css,
  * and only apply when the invitation's <main> has the `fx` class; elsewhere the text shows as usual).
  * Screen readers get the whole text once; the split pieces are hidden from them.
  */

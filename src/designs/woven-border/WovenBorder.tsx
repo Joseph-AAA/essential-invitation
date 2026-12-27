@@ -23,9 +23,13 @@ import { LanguageButton } from "./sections/LanguageButton";
 import { CalendarCard } from "./sections/CalendarCard";
 import { Words, letters } from "./sections/TextFx";
 import { NightMountain } from "./scenes/NightMountain";
+import { BlossomBranch, Petals } from "./scenes/BlossomBackdrop";
 import { Blooms, BranchSnow, CornerTrees, MountainBand, PineBranch } from "./scenes/ForestBackdrop";
 import { PEAK_SPACE as DRAWN_PEAK_SPACE, PutaoDrawing } from "./scenes/PutaoDrawing";
 import { PEAK_SPACE as PAINTED_PEAK_SPACE, PutaoPainting } from "./scenes/PutaoPainting";
+
+/** Classic's moving scenery: "forest" = pines and snow (Hkakabo Razi), "blossom" = blossoms and petals (the drawn couple). */
+type Scenery = "forest" | "blossom" | null;
 
 type Phase = "closed" | "opening" | "leaving" | "open";
 
@@ -74,8 +78,8 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
   // Signature and up: separate pages with a menu bar (#story, #gallery, #rsvp in the address).
   const withPages = hasPackage(couple, "signature");
   const hasGallery = hasPackage(couple, "classic") && !!(couple.gallery?.length || couple.galleryPlaceholders);
-  // Classic "Hkakabo Razi": soft forest and mountain shades behind the sections.
-  const forest = hasPackage(couple, "classic") && !hasPackage(couple, "signature") && !!couple.paintedHero;
+  // Classic: moving scenery behind the sections, and text that animates in (.fx).
+  const scenery: Scenery = !hasPackage(couple, "classic") || hasPackage(couple, "signature") ? null : couple.paintedHero ? "forest" : "blossom";
   const pages = PAGES.filter((p) => (p === "story" ? !!couple.story?.length : p === "gallery" ? hasGallery : true));
   const [page, setPage] = useState<PageId>("home");
   useEffect(() => {
@@ -109,7 +113,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
       {phase !== "open" && <Cover couple={couple} t={t} phase={phase} onOpen={open} />}
       {music.enabled && phase === "open" && <MusicButton playing={music.playing} onToggle={music.toggle} t={t} className="border border-metal/40 bg-night/70 text-metal hover:bg-night" />}
 
-      <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""} ${forest ? "fx" : ""}`}>
+      <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""} ${scenery ? "fx" : ""}`}>
         {/* The invitation card: full width on phones, framed by the woven background on wider
             screens (.ww-card in globals.css); the content sits in .ww-col. */}
         <div className="ww-card bg-paper text-ink">
@@ -117,27 +121,29 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
           {(!withPages || page === "home") && (
             <>
               <Hero couple={couple} t={t} shown={phase === "leaving" || phase === "open"} />
-              {couple.verse && <Verse verse={couple.verse} forest={forest} />}
+              {couple.verse && <Verse verse={couple.verse} scenery={scenery} />}
               <Countdown couple={couple} t={t} />
-              <Programme couple={couple} t={t} forest={forest} />
+              <Programme couple={couple} t={t} scenery={scenery} />
               {withPages && <DressCode couple={couple} t={t} title={(text) => <SectionTitle>{text}</SectionTitle>} />}
             </>
           )}
           {withPages && page === "story" && <StoryPage couple={couple} t={t} />}
           {hasGallery && (!withPages || page === "gallery") && (
-            <section className={`${forest ? "relative isolate overflow-hidden pt-32 sm:pt-28 " : "pt-14 "}px-5 pb-14 sm:px-10`}>
-              {forest && <PineBranch side="left" />}
+            <section className={`${scenery ? "relative isolate overflow-hidden pt-32 sm:pt-28 " : "pt-14 "}px-5 pb-14 sm:px-10`}>
+              {scenery === "forest" && <PineBranch side="left" />}
+              {scenery === "blossom" && <BlossomBranch side="left" />}
               <Reveal className="ww-col">
                 <SectionTitle>{t.galleryHeading}</SectionTitle>
                 <div className="mt-8">
                   <Gallery photos={couple.gallery ?? []} placeholders={couple.galleryPlaceholders} t={t} />
                 </div>
               </Reveal>
-              {forest && <BranchSnow side="left" seed={29} />}
+              {scenery === "forest" && <BranchSnow side="left" seed={29} />}
+              {scenery === "blossom" && <Petals side="left" seed={29} />}
             </section>
           )}
-          {(!withPages || page === "home") && <Venue couple={couple} t={t} forest={forest} />}
-          {(!withPages || page === "rsvp") && <Rsvp couple={couple} t={t} forest={forest} />}
+          {(!withPages || page === "home") && <Venue couple={couple} t={t} scenery={scenery} />}
+          {(!withPages || page === "rsvp") && <Rsvp couple={couple} t={t} scenery={scenery} />}
           <Closing couple={couple} t={t} />
         </div>
       </main>
@@ -200,7 +206,7 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
   // Hkakabo Razi behind the names: drawn on Essential, painted with `paintedHero`
   // (the Essential add-on, or Classic's "Hkakabo Razi" design). Otherwise Classic shows the couple, Signature the 3D scene.
   const backdrop = signature ? null : couple.paintedHero ? "painted" : classic ? null : "drawn";
-  // "Hkakabo Razi" (.fx): once the envelope opens (fx-go) the names rise in letter by letter,
+  // Classic (.fx): once the envelope opens (fx-go) the names rise in letter by letter,
   // then the rest of the hero follows in turn. Each part's --d is its start time.
   const groomName = letters(groom.name, 0.45);
   const amp = groomName.end + 0.05;
@@ -266,10 +272,10 @@ function Hero({ couple, t, shown }: { couple: Couple; t: Labels; shown: boolean 
   );
 }
 
-function Verse({ verse, forest }: { verse: NonNullable<Couple["verse"]>; forest: boolean }) {
+function Verse({ verse, scenery }: { verse: NonNullable<Couple["verse"]>; scenery: Scenery }) {
   return (
-    <section className={`${forest ? "relative isolate overflow-hidden pb-24 sm:pb-20 " : "pb-14 "}px-8 text-center`}>
-      {forest && <MountainBand />}
+    <section className={`${scenery === "forest" ? "relative isolate overflow-hidden pb-24 sm:pb-20 " : "pb-14 "}px-8 text-center`}>
+      {scenery === "forest" && <MountainBand />}
       <Reveal className="mx-auto max-w-md">
         <SilverDiscRow count={5} className="mx-auto h-6 w-auto" />
         <p className="mt-6 font-display text-[19px] italic leading-relaxed text-ink">“{verse.text}”</p>
@@ -313,7 +319,7 @@ function Countdown({ couple, t }: { couple: Couple; t: Labels }) {
  * The wedding day's times. Classic (not Signature, which has its 3D scene) adds the
  * couple with the crossbow: beside the times on tablet and desktop, below them on phones.
  */
-function Programme({ couple, t, forest }: { couple: Couple; t: Labels; forest: boolean }) {
+function Programme({ couple, t, scenery }: { couple: Couple; t: Labels; scenery: Scenery }) {
   if (!couple.events.length) return null;
   const withCouple = hasPackage(couple, "classic") && !hasPackage(couple, "signature");
   const times = (
@@ -330,8 +336,9 @@ function Programme({ couple, t, forest }: { couple: Couple; t: Labels; forest: b
     </>
   );
   return (
-    <section className={`${forest ? "relative isolate overflow-hidden pt-32 sm:pt-28 " : "pt-14 "}px-6 pb-14 sm:px-12`}>
-      {forest && <PineBranch side="right" />}
+    <section className={`${scenery ? "relative isolate overflow-hidden pt-32 sm:pt-28 " : "pt-14 "}px-6 pb-14 sm:px-12`}>
+      {scenery === "forest" && <PineBranch side="right" />}
+      {scenery === "blossom" && <BlossomBranch side="right" />}
       {withCouple ? (
         <div className="mx-auto grid items-center justify-center gap-6 md:grid-cols-[auto_auto] md:gap-16 lg:gap-24">
           <Reveal>{times}</Reveal>
@@ -342,17 +349,18 @@ function Programme({ couple, t, forest }: { couple: Couple; t: Labels; forest: b
       ) : (
         <Reveal>{times}</Reveal>
       )}
-      {forest && <BranchSnow side="right" seed={17} />}
+      {scenery === "forest" && <BranchSnow side="right" seed={17} />}
+      {scenery === "blossom" && <Petals side="right" seed={17} />}
     </section>
   );
 }
 
-function Venue({ couple, t, forest }: { couple: Couple; t: Labels; forest: boolean }) {
+function Venue({ couple, t, scenery }: { couple: Couple; t: Labels; scenery: Scenery }) {
   const { venue } = couple;
   return (
-    <section className={`${forest ? "relative isolate overflow-hidden " : ""}bg-paper-deep/60 px-6 py-14 sm:px-12`}>
+    <section className={`${scenery === "forest" ? "relative isolate overflow-hidden " : ""}bg-paper-deep/60 px-6 py-14 sm:px-12`}>
       {/* "Hkakabo Razi" on wider screens: the pines stand at the bottom right corner */}
-      {forest && <CornerTrees className="-right-6 bottom-0 hidden w-[340px] md:block" />}
+      {scenery === "forest" && <CornerTrees className="-right-6 bottom-0 hidden w-[340px] md:block" />}
       <Reveal className="ww-col">
         <SectionTitle>{t.venueHeading}</SectionTitle>
         <address className="mt-6 text-center font-display text-[18px] not-italic leading-snug">
@@ -380,20 +388,20 @@ function Venue({ couple, t, forest }: { couple: Couple; t: Labels; forest: boole
             target="_blank"
             rel="noopener noreferrer"
             aria-label={fill(t.mapsButtonLabel, { name: venue.name })}
-            className={`inline-flex items-center gap-2 rounded-full border border-ink/70 px-6 py-3 text-[14.5px] text-ink transition hover:bg-ink hover:text-paper ${forest ? "bg-paper" : ""}`}
+            className={`inline-flex items-center gap-2 rounded-full border border-ink/70 px-6 py-3 text-[14.5px] text-ink transition hover:bg-ink hover:text-paper ${scenery === "forest" ? "bg-paper" : ""}`}
           >
             <PinIcon /> {t.mapsButton}
           </a>
           {/* "Hkakabo Razi" on phones: pines stand behind this button, spreading right, their grass on the
               section's bottom edge (56px below: the section's pb-14) */}
           <span className="relative inline-flex">
-            {forest && <CornerTrees className="-bottom-14 left-[38%] w-[min(58vw,300px)] md:hidden" />}
+            {scenery === "forest" && <CornerTrees className="-bottom-14 left-[38%] w-[min(58vw,300px)] md:hidden" />}
             <a
               href={wazeUrl(venue)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={fill(t.wazeButtonLabel, { name: venue.name })}
-              className={`inline-flex items-center gap-2 rounded-full border border-ink/70 px-6 py-3 text-[14.5px] text-ink transition hover:bg-ink hover:text-paper ${forest ? "bg-paper" : ""}`}
+              className={`inline-flex items-center gap-2 rounded-full border border-ink/70 px-6 py-3 text-[14.5px] text-ink transition hover:bg-ink hover:text-paper ${scenery === "forest" ? "bg-paper" : ""}`}
             >
               <WazeIcon /> {t.wazeButton}
             </a>
@@ -404,19 +412,19 @@ function Venue({ couple, t, forest }: { couple: Couple; t: Labels; forest: boole
   );
 }
 
-function Rsvp({ couple, t, forest }: { couple: Couple; t: Labels; forest: boolean }) {
+function Rsvp({ couple, t, scenery }: { couple: Couple; t: Labels; scenery: Scenery }) {
   const [showNote, setShowNote] = useState(false);
   const date = formatDate(couple.date, couple.language);
   const message = fill(t.rsvpWhatsapp, { couple: `${couple.groom.name} & ${couple.bride.name}`, date: date.long });
   const button = "inline-flex items-center gap-2.5 rounded-full bg-accent px-8 py-3.5 text-[15.5px] font-medium text-paper shadow-[0_12px_24px_-12px_var(--t-accent)] transition hover:bg-accent-deep";
   return (
-    <section className={`${forest ? "relative isolate overflow-hidden pb-28 sm:pb-24 " : "pb-14 "}px-6 pt-14 text-center sm:px-12`}>
-      {forest && <MountainBand />}
+    <section className={`${scenery ? "relative isolate overflow-hidden " : ""}${scenery === "forest" ? "pb-28 sm:pb-24" : "pb-14"} px-6 pt-14 text-center sm:px-12`}>
+      {scenery === "forest" && <MountainBand />}
       <Reveal>
-        <SectionTitle icon={<Basket className={`mx-auto mb-3 h-24 w-auto ${forest ? "fb-basket" : ""}`} />}>{t.rsvpHeading}</SectionTitle>
+        <SectionTitle icon={<Basket className={`mx-auto mb-3 h-24 w-auto ${scenery ? "fb-basket" : ""}`} />}>{t.rsvpHeading}</SectionTitle>
         {hasPackage(couple, "classic") ? (
           <div className="relative mx-auto mt-8 max-w-md">
-            {forest && <Blooms />}
+            {scenery && <Blooms />}
             <RsvpForm slug={couple.slug} t={t} whatsappHref={couple.sample ? undefined : whatsappLink(couple.rsvp.whatsapp, message)} />
           </div>
         ) : (
