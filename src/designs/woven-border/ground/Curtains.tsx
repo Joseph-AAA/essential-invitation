@@ -19,8 +19,8 @@ const BREEZE = {
   waves: 1.6,
 };
 
-/** Places in the picture (756 × 1344). */
-const PIC = { w: 756, h: 1344, half: 378, railTop: 30, railBottom: 102, still: 245, bow: 750 };
+/** Places in the picture (756 × 1344). The rail is only its solid wood; `lift` moves everything up, so the rail touches the menu bar. */
+const PIC = { w: 756, h: 1344, half: 378, railTop: 39, railBottom: 97, lift: 15, still: 245, bow: 750 };
 const STRIP = 7;
 
 export function Curtains({ className = "" }: { className?: string }) {
@@ -45,14 +45,14 @@ export function Curtains({ className = "" }: { className?: string }) {
 
     const draw = (time: number) => {
       const { width: W, height: H } = canvas;
-      const s = H / PIC.h;
+      const s = H / (PIC.h - PIC.lift);
       // on narrow screens the curtains move outwards, so the middle stays free
       const out = Math.max(0, (PIC.w * s - W) / 2 / s) + (W / s < 900 ? 84 : 0);
       ctx.clearRect(0, 0, W, H);
       for (let y = PIC.railBottom; y < PIC.h; y += STRIP) {
         const h = Math.min(STRIP, PIC.h - y);
-        const top = Math.round(y * s);
-        const bottom = Math.round((y + h) * s);
+        const top = Math.round((y - PIC.lift) * s);
+        const bottom = Math.round((y + h - PIC.lift) * s);
         const wave = (time / BREEZE.seconds - (y / PIC.h) * BREEZE.waves) * Math.PI * 2;
         const a = reach(y);
         const left = Math.sin(wave) * a;
@@ -62,7 +62,7 @@ export function Curtains({ className = "" }: { className?: string }) {
       }
       // the rail, across the whole width
       const over = W * 0.02;
-      ctx.drawImage(img, 12, PIC.railTop, PIC.w - 24, PIC.railBottom - PIC.railTop, -over, 0, W + over * 2, PIC.railBottom * s + 1);
+      ctx.drawImage(img, 12, PIC.railTop, PIC.w - 24, PIC.railBottom - PIC.railTop, -over, 0, W + over * 2, (PIC.railBottom - PIC.lift) * s + 1);
     };
 
     const tick = (now: number) => {
