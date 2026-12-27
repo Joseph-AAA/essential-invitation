@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { couples, getCouple } from "@/couples";
 import { themes } from "@/themes";
 import { formatDate } from "@/lib/date";
+import { groundPreview } from "@/lib/ground-preview";
 import { hasPackage } from "@/lib/packages";
 import type { Couple } from "@/types";
 
@@ -14,7 +15,8 @@ import type { Couple } from "@/types";
  * - Essential: the drawn Hkakabo Razi behind the names.
  * - `paintedHero` (Essential add-on, Classic "Hkakabo Razi"): the painting behind the names.
  * - Classic (arch): the names beside the drawn couple.
- * - Signature and up: the drawn mountain, the names and the couple.
+ * - Lisu doors with a `heroPhoto` (Signature): the photo in the teak arch between the curtains (src/lib/ground-preview.ts).
+ * - Other Signature and up: the drawn mountain, the names and the couple.
  * The pictures it uses are in og-assets/ (the drawn mountain in each theme is
  * captured with scripts/capture-og-mountain.mjs; couples come from exports/png/).
  */
@@ -63,8 +65,47 @@ function rgba(hex: string, alpha: number): string {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
 }
 
+/** The finished picture as a JPEG. */
+async function respond(png: ImageResponse): Promise<Response> {
+  const jpeg = await sharp(Buffer.from(await png.arrayBuffer()))
+    .jpeg({ quality: 84, progressive: false }) // plain (baseline) JPEG: the most widely read
+    .toBuffer();
+  return new Response(new Uint8Array(jpeg), { headers: { "Content-Type": contentType } });
+}
+
+/** Signature with the Lisu doors: light names on the left of the curtains-and-photo picture. */
+async function photoPreview(couple: Couple, photo: NonNullable<Couple["heroPhoto"]>): Promise<Response> {
+  const [regular, italic, background] = await Promise.all([cormorant("normal"), cormorant("italic"), groundPreview(photo)]);
+  const fonts = [
+    ...(regular ? [{ name: "Cormorant", data: regular, style: "normal" as const, weight: 500 as const }] : []),
+    ...(italic ? [{ name: "Cormorant", data: italic, style: "italic" as const, weight: 500 as const }] : []),
+  ];
+  // Longer names are written smaller, so they stay beside the photo.
+  const nameSize = Math.min(88, Math.floor(1080 / (couple.groom.name.length + couple.bride.name.length + 3)));
+  return respond(
+    new ImageResponse(
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", fontFamily: fonts.length ? "Cormorant" : undefined }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- rendered to a picture, not a page */}
+        <img src={background} alt="" width={1200} height={630} style={{ position: "absolute", top: 0, left: 0 }} />
+        <div style={{ position: "absolute", left: 170, top: 60, width: 490, height: 560, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", color: "#fff6e6" }}>
+          <div style={{ fontSize: 25, letterSpacing: 8, textTransform: "uppercase" }}>The Wedding of</div>
+          <div style={{ display: "flex", alignItems: "center", marginTop: 12, fontSize: nameSize, fontStyle: "italic", lineHeight: 1.05 }}>
+            <span>{couple.groom.name}</span>
+            <span style={{ color: "#f3c766", margin: "0 18px", fontSize: nameSize * 0.8 }}>&amp;</span>
+            <span>{couple.bride.name}</span>
+          </div>
+          <div style={{ marginTop: 18, fontSize: 38 }}>{formatDate(couple.date, "en").long}</div>
+          <div style={{ marginTop: 8, fontSize: 27, fontStyle: "italic", color: "#f1dfd2" }}>{couple.venue.name}</div>
+        </div>
+      </div>,
+      { ...size, fonts },
+    ),
+  );
+}
+
 export default async function Image({ params }: { params: Promise<{ couple: string }> }) {
   const couple = getCouple((await params).couple)!;
+  if (couple.opening === "gate" && couple.heroPhoto) return photoPreview(couple, couple.heroPhoto);
   const { colors, stripes } = themes[couple.theme];
   const motif = motifOf[couple.theme] ?? "wedding-blue";
   const classic = hasPackage(couple, "classic");
@@ -148,8 +189,5 @@ export default async function Image({ params }: { params: Promise<{ couple: stri
     </div>,
     { ...size, fonts },
   );
-  const jpeg = await sharp(Buffer.from(await png.arrayBuffer()))
-    .jpeg({ quality: 84, progressive: false }) // plain (baseline) JPEG: the most widely read
-    .toBuffer();
-  return new Response(new Uint8Array(jpeg), { headers: { "Content-Type": contentType } });
+  return respond(png);
 }

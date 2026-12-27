@@ -68,7 +68,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
   const [phase, setPhase] = useState<Phase>("closed");
   // The Lisu doors instead of the envelope: they open as the guest scrolls, and clouds clear on the invitation.
   const gate = couple.opening === "gate" && hasPackage(couple, "signature");
-  const main = useRef<HTMLElement>(null);
+  const gateTop = useRef<() => number>(() => 0);
   const [entered, setEntered] = useState(false);
   const onInside = useCallback((inside: boolean) => {
     setPhase(inside ? "open" : "closed");
@@ -110,7 +110,9 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
   const goTo = (p: PageId) => {
     window.history.pushState(null, "", p === "home" ? window.location.pathname : `#${p}`);
     setPage(p);
-    window.scrollTo({ top: gate ? (main.current?.offsetTop ?? 0) : 0 });
+    // With the doors, Gate goes to the top of a new page itself.
+    if (!gate) window.scrollTo({ top: 0 });
+    else if (p === page) window.scrollTo({ top: gateTop.current() });
   };
 
   const open = () => {
@@ -121,7 +123,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
   };
 
   const invitation = (
-      <main ref={main} className={`woven min-h-screen ${couple.sample ? "pb-36" : ""} ${scenery ? "fx" : ""} ${gate && phase !== "open" ? "gate-wait" : ""}`}>
+      <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""} ${scenery ? "fx" : ""} ${gate && phase !== "open" ? "gate-wait" : ""}`}>
         {/* The invitation card: full width on phones, framed by the woven background on wider
             screens (.ww-card in globals.css); the content sits in .ww-col. */}
         <div className="ww-card bg-paper text-ink">
@@ -175,6 +177,9 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
           t={t}
           onArrive={onArrive}
           onInside={onInside}
+          page={page}
+          locked={page !== "home"}
+          top={gateTop}
           onStart={() => {
             music.start();
             askForTilt();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { Couple } from "@/types";
 import type { Labels } from "@/i18n/labels";
 
@@ -9,6 +9,9 @@ import type { Labels } from "@/i18n/labels";
  * with a red ribbon. Scrolling down unties the bow and opens the doors, the view moves in, white
  * clouds cover everything, and when they clear the invitation is there in the same place (it does
  * not slide up). Scrolling up plays it backwards; the button plays it by itself.
+ *
+ * The doors belong to the Home page: on the other pages (`locked`) they are taken away, so scrolling
+ * up there stops at the top of the page. Back on Home, scrolling up leads to the doors again.
  *
  * How it is made: a tall empty block (the "stage") gives the scroll its length. The picture is fixed
  * over the screen, and how far the guest has scrolled decides what it shows. The invitation is held
@@ -69,11 +72,17 @@ type Props = {
   onArrive: () => void;
   /** Whether the guest is in the invitation (true) or at the doors (false). */
   onInside: (inside: boolean) => void;
+  /** The page being shown; changing it goes to the top of the new page. */
+  page: string;
+  /** No doors above this page (every page but Home). */
+  locked: boolean;
+  /** Filled in here: where the top of the page is, in page pixels. */
+  top: RefObject<() => number>;
   /** The invitation. */
   children: ReactNode;
 };
 
-export function Gate({ couple, t, onStart, onArrive, onInside, children }: Props) {
+export function Gate({ couple, t, onStart, onArrive, onInside, page, locked, top, children }: Props) {
   const stage = useRef<HTMLElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -88,10 +97,24 @@ export function Gate({ couple, t, onStart, onArrive, onInside, children }: Props
   const playing = useRef(0);
   const skipping = useRef(0);
   const wake = useRef<() => void>(() => {});
+  const lock = useRef(locked);
+  /** Shows the invitation at once, without waiting for the next frame. */
+  const arriveNow = useRef<() => void>(() => {});
   const [still, setStill] = useState(false);
 
   /** Where the invitation begins, in page pixels. */
   const end = useCallback(() => (stage.current && layer.current ? stage.current.offsetHeight - (still ? 0 : layer.current.offsetHeight) : 0), [still]);
+
+  // A new page starts at its top, with the doors already out of the way.
+  const lastPage = useRef(page);
+  useLayoutEffect(() => {
+    top.current = end;
+    lock.current = locked;
+    if (lastPage.current === page) return;
+    lastPage.current = page;
+    window.scrollTo({ top: end(), behavior: "instant" });
+    arriveNow.current();
+  }, [page, locked, top, end]);
 
   /** Scrolls to `to` by itself; a touch or the wheel takes over. */
   const glide = useCallback((to: number, seconds: number) => {
@@ -113,7 +136,8 @@ export function Gate({ couple, t, onStart, onArrive, onInside, children }: Props
     if (quiet) {
       // No moving pictures: the closed doors, then the invitation below them.
       onArrive();
-      const look = () => onInside(window.scrollY > (stage.current?.offsetHeight ?? 0) * 0.9);
+      const look = () => onInside(lock.current || window.scrollY > (stage.current?.offsetHeight ?? 0) * 0.9);
+      arriveNow.current = look;
       look();
       window.addEventListener("scroll", look, { passive: true });
       return () => window.removeEventListener("scroll", look);
@@ -144,7 +168,9 @@ export function Gate({ couple, t, onStart, onArrive, onInside, children }: Props
     };
 
     const finish = () => (stage.current && layer.current ? stage.current.offsetHeight - layer.current.offsetHeight : 1);
-    const target = () => clamp(window.scrollY / finish());
+    // Phones round the scroll position, so the last 2 pixels count as arrived. Otherwise the doors' layer
+    // would stay over the invitation, unseen, and catch the taps.
+    const target = () => (lock.current || window.scrollY >= finish() - 2 ? 1 : clamp(window.scrollY / finish()));
 
     /** Behind the clouds the invitation is held still at the top of the screen. */
     const hold = (on: boolean) => {
@@ -197,7 +223,11 @@ export function Gate({ couple, t, onStart, onArrive, onInside, children }: Props
         words.current.style.visibility = w > 0 && !skipping.current ? "visible" : "hidden";
       }
       if (skip.current) skip.current.style.visibility = shown > 0.06 && cover < 0.3 && !skipping.current ? "visible" : "hidden";
-      if (layer.current) layer.current.style.visibility = clear >= 1 ? "hidden" : "visible";
+      if (layer.current) {
+        layer.current.style.visibility = clear >= 1 ? "hidden" : "visible";
+        // the last of the clouds must not catch taps meant for the menu
+        layer.current.style.pointerEvents = clear > 0.92 ? "none" : "";
+      }
 
       if (clear > 0.05 && !arrived) {
         arrived = true;
@@ -214,6 +244,16 @@ export function Gate({ couple, t, onStart, onArrive, onInside, children }: Props
       if (!raf) raf = requestAnimationFrame(paint);
     };
     wake.current = ask;
+    arriveNow.current = () => {
+      cancelAnimationFrame(raf);
+      cancelAnimationFrame(playing.current);
+      window.clearTimeout(idle);
+      playing.current = 0;
+      skipping.current = 0;
+      shown = 1;
+      lastY = window.scrollY;
+      paint();
+    };
 
     // Nobody should be left standing in the clouds: when the scrolling stops there, carry on by itself.
     const settle = () => {
@@ -300,8 +340,8 @@ export function Gate({ couple, t, onStart, onArrive, onInside, children }: Props
   return (
     <>
       {/* Not positioned: the invitation overlaps its last screen and must stay on top of it. */}
-      <section ref={stage} aria-label={t.youAreInvited} className={still ? "relative" : undefined} style={{ height: still ? "100vh" : `${(GATE.screens + 1) * 100}vh` }}>
-        <div ref={layer} className={`${still ? "absolute" : "fixed"} inset-x-0 top-0 z-[35] h-screen overflow-hidden`}>
+      <section ref={stage} aria-label={t.youAreInvited} className={still ? "relative" : undefined} style={{ height: locked ? 0 : still ? "100vh" : `${(GATE.screens + 1) * 100}vh` }}>
+        <div ref={layer} className={`${locked ? "hidden" : ""} ${still ? "absolute" : "fixed"} inset-x-0 top-0 z-[35] h-screen overflow-hidden`}>
           <div className="absolute inset-0 bg-night">
             {/* wide screens: the same picture, large and soft, behind the tall one */}
             <div aria-hidden="true" className="absolute inset-[-6%] hidden bg-cover bg-center opacity-55 blur-2xl md:block" style={{ backgroundImage: `url(${src(0)})` }} />
@@ -349,7 +389,7 @@ export function Gate({ couple, t, onStart, onArrive, onInside, children }: Props
           </button>
         </div>
       </section>
-      <div ref={holder} style={still ? undefined : { marginTop: "-100vh" }}>
+      <div ref={holder} style={still || locked ? undefined : { marginTop: "-100vh" }}>
         <div ref={held}>{children}</div>
       </div>
     </>
