@@ -63,6 +63,7 @@ using that design (check with `npm run dev`, then push).
 | What each package includes | `src/lib/packages.ts` (and `hasPackage(...)` where a part is shown) |
 | The order of the sections, the hero, countdown, programme, venue, RSVP, closing | `src/designs/woven-border/WovenBorder.tsx` (one function per section) |
 | The envelope cover and opening | `src/designs/woven-border/Cover.tsx` (timings in `globals.css`, `ww-*`) |
+| Opening with the Lisu doors and ribbon (`opening: "gate"` in the couple's file, Signature and up) | `src/designs/woven-border/Gate.tsx`: `GATE` (scroll length, speed, when each part happens), `CLOUDS`; pictures in `public/gates/lisu/`, made from `design-sources/lisu-gate-opening.mp4` |
 | Link preview picture (WhatsApp / Facebook), matched to each design | `src/app/[couple]/opengraph-image.tsx`; its pictures in `og-assets/` (couples from `exports/png/`; after changing the drawn mountain, run `scripts/capture-og-mountain.mjs`) |
 | Essential hero: drawn Hkakabo Razi above Putao, falling snow | `src/designs/woven-border/scenes/PutaoDrawing.tsx`: `PEAK_SPACE`, `COLOURS`, `SNOW` at the top |
 | Falling snow (cover and mountain scenes) | `src/designs/woven-border/scenes/Snowfall.tsx`: `DEFAULT_SNOW`; the cover's amount is `COVER_SNOW` in `Cover.tsx` |

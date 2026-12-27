@@ -12,6 +12,7 @@ export const signatureLisu: Couple = {
   language: "en",
   package: "signature",
   pose: "musician",
+  opening: "gate",
   sample: true,
 
   groom: { name: "Abel", fullName: "Abel Ngwa Pha", parents: "Mr. & Mrs. Ngwa Seu" },

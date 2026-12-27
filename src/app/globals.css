@@ -214,6 +214,14 @@ body {
   box-shadow: 0 0 2px 0.5px rgb(70 95 140 / 0.55);
 }
 
+/* The Lisu doors (Gate.tsx): the menu, music button and order bar come in after the clouds have cleared. */
+.woven nav { transition: opacity 0.7s ease; }
+.gate-wait nav { opacity: 0; }
+.gate-in { animation: gate-in 0.8s ease both; }
+@keyframes gate-in {
+  from { opacity: 0; }
+}
+
 /* Petals falling from the blossom branches of the Classic couple design (scenes/BlossomBackdrop.tsx). */
 .fb-petal {
   position: absolute;

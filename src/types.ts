@@ -99,6 +99,9 @@ export interface Couple {
   /** Add-on (+RM 50 on Essential): the painted Hkakabo Razi background in the hero instead of the drawn one. */
   paintedHero?: boolean;
 
+  /** How the invitation opens: the sealed envelope (default), or the Lisu doors tied with a ribbon (Signature and up). */
+  opening?: "envelope" | "gate";
+
   /** Optional background music in public/couples/<slug>/. Starts when the guest opens the envelope. */
   music?: { src: string; volume?: number };
 }

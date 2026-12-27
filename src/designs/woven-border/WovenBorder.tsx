@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Couple } from "@/types";
 import { fill, labels, type Labels } from "@/i18n/labels";
 import { formatDate, formatTime, localNum } from "@/lib/date";
 import { googleMapsEmbedUrl, googleMapsUrl, wazeUrl, whatsappLink } from "@/lib/links";
 import { MusicButton, PinIcon, Reveal, SampleBar, StudioCredit, WhatsAppIcon, useCountdown, useMusic } from "@/components/shared";
 import { Cover } from "./Cover";
+import { Gate } from "./Gate";
 import { Basket, CrossedCrossbows, LisuCouple, Lute, PompomGarland, SilverDiscRow } from "@/motifs/lisu";
 import { addOnInfo, hasPackage, packageInfo, packageOf } from "@/lib/packages";
 import { inLanguage, languagesOf } from "@/lib/language";
@@ -60,9 +61,18 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
   };
   const music = useMusic(couple.music);
   const [phase, setPhase] = useState<Phase>("closed");
+  // The Lisu doors instead of the envelope: they open as the guest scrolls, and clouds clear on the invitation.
+  const gate = couple.opening === "gate" && hasPackage(couple, "signature");
+  const main = useRef<HTMLElement>(null);
+  const [entered, setEntered] = useState(false);
+  const onInside = useCallback((inside: boolean) => {
+    setPhase(inside ? "open" : "closed");
+  }, []);
+  const onArrive = useCallback(() => setEntered(true), []);
 
   // Keep the page still behind the cover; then walk the opening through its steps.
   useEffect(() => {
+    if (gate) return;
     document.documentElement.style.overflow = phase === "open" ? "" : "hidden";
     if (phase === "opening") {
       const quick = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -73,7 +83,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
       const id = window.setTimeout(() => setPhase("open"), 800);
       return () => window.clearTimeout(id);
     }
-  }, [phase]);
+  }, [phase, gate]);
 
   // Signature and up: separate pages with a menu bar (#story, #gallery, #rsvp in the address).
   const withPages = hasPackage(couple, "signature");
@@ -95,7 +105,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
   const goTo = (p: PageId) => {
     window.history.pushState(null, "", p === "home" ? window.location.pathname : `#${p}`);
     setPage(p);
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: gate ? (main.current?.offsetTop ?? 0) : 0 });
   };
 
   const open = () => {
@@ -105,22 +115,18 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
     setPhase("opening");
   };
 
-  return (
-    <div lang={lang}>
-      <SvgDefs />
-      {/* With the Signature menu bar it becomes a round globe button, so it fits beside the menu. */}
-      <LanguageButton languages={languages} current={lang} onChange={chooseLanguage} compact={withPages && phase === "open"} />
-      {phase !== "open" && <Cover couple={couple} t={t} phase={phase} onOpen={open} />}
-      {music.enabled && phase === "open" && <MusicButton playing={music.playing} onToggle={music.toggle} t={t} className="border border-metal/40 bg-night/70 text-metal hover:bg-night" />}
-
-      <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""} ${scenery ? "fx" : ""}`}>
+  const invitation = (
+      <main ref={main} className={`woven min-h-screen ${couple.sample ? "pb-36" : ""} ${scenery ? "fx" : ""} ${gate && phase !== "open" ? "gate-wait" : ""}`}>
         {/* The invitation card: full width on phones, framed by the woven background on wider
             screens (.ww-card in globals.css); the content sits in .ww-col. */}
         <div className="ww-card bg-paper text-ink">
           {withPages && <MenuBar page={page} onChange={goTo} t={t} pages={pages} />}
           {(!withPages || page === "home") && (
             <>
-              <Hero couple={couple} t={t} shown={phase === "leaving" || phase === "open"} />
+              {/* .fx: the names appear letter by letter (Classic has it on the whole page) */}
+              <div className={gate ? "fx" : undefined}>
+                <Hero couple={couple} t={t} shown={entered || phase === "leaving" || phase === "open"} />
+              </div>
               {couple.verse && <Verse verse={couple.verse} scenery={scenery} />}
               <Countdown couple={couple} t={t} />
               <Programme couple={couple} t={t} scenery={scenery} />
@@ -147,8 +153,35 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
           <Closing couple={couple} t={t} />
         </div>
       </main>
+  );
+
+  return (
+    <div lang={lang}>
+      <SvgDefs />
+      {/* With the Signature menu bar it becomes a round globe button, so it fits beside the menu. */}
+      <LanguageButton languages={languages} current={lang} onChange={chooseLanguage} compact={withPages && phase === "open"} />
+      {!gate && phase !== "open" && <Cover couple={couple} t={t} phase={phase} onOpen={open} />}
+      {music.enabled && phase === "open" && <div className={gate ? "gate-in relative z-40" : undefined}><MusicButton playing={music.playing} onToggle={music.toggle} t={t} className="border border-metal/40 bg-night/70 text-metal hover:bg-night" /></div>}
+
+      {gate ? (
+        <Gate
+          couple={couple}
+          t={t}
+          onArrive={onArrive}
+          onInside={onInside}
+          onStart={() => {
+            music.start();
+            askForTilt();
+          }}
+        >
+          {invitation}
+        </Gate>
+      ) : (
+        invitation
+      )}
 
       {couple.sample && phase === "open" && (
+        <div className={gate ? "gate-in relative z-40" : undefined}>
         <SampleBar
           t={t}
           designName={hasPackage(couple, "classic") && base.paintedHero ? `${designName} (Hkakabo Razi)` : designName}
@@ -156,6 +189,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
           extra={!hasPackage(couple, "classic") && !base.paintedHero && <PaintedSwitch on={paintedPreview} onChange={setPaintedPreview} t={t} />}
           orderExtra={paintedPreview ? `, with the painted background (+RM ${addOnInfo.paintedHero.price})` : undefined}
         />
+        </div>
       )}
     </div>
   );
