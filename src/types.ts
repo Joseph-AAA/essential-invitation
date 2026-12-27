@@ -102,6 +102,9 @@ export interface Couple {
   /** How the invitation opens: the sealed envelope (default), or the Lisu doors tied with a ribbon (Signature and up). */
   opening?: "envelope" | "gate";
 
+  /** With the doors (`opening: "gate"`): the couple's photo in the hero's arch. `focus` = the part to keep in view, e.g. "50% 30%". */
+  heroPhoto?: { src: string; alt: string; focus?: string };
+
   /** Optional background music in public/couples/<slug>/. Starts when the guest opens the envelope. */
   music?: { src: string; volume?: number };
 }

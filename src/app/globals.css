@@ -222,6 +222,34 @@ body {
   from { opacity: 0; }
 }
 
+/* The "wedding ground" (ground/): the countdown's lanterns sway from their string, and their light flickers. */
+.wg-lantern {
+  transform-origin: 50% 0;
+  animation: wg-sway 4s ease-in-out infinite alternate;
+}
+@keyframes wg-sway {
+  from { transform: rotate(-2.6deg); }
+  to { transform: rotate(2.6deg); }
+}
+.wg-photo {
+  transform-origin: 50% 0;
+  animation: wg-photo-sway 4.4s ease-in-out infinite alternate;
+}
+@keyframes wg-photo-sway {
+  from { transform: rotate(-1.3deg); }
+  to { transform: rotate(1.3deg); }
+}
+.wg-glow { animation: wg-flicker 2.7s ease-in-out infinite; }
+@keyframes wg-flicker {
+  0%, 100% { opacity: 0.95; }
+  30% { opacity: 0.7; }
+  45% { opacity: 0.9; }
+  70% { opacity: 0.6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg-lantern, .wg-photo, .wg-glow { animation: none; }
+}
+
 /* Petals falling from the blossom branches of the Classic couple design (scenes/BlossomBackdrop.tsx). */
 .fb-petal {
   position: absolute;

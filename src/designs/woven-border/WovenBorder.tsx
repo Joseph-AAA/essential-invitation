@@ -8,6 +8,11 @@ import { googleMapsEmbedUrl, googleMapsUrl, wazeUrl, whatsappLink } from "@/lib/
 import { MusicButton, PinIcon, Reveal, SampleBar, StudioCredit, WhatsAppIcon, useCountdown, useMusic } from "@/components/shared";
 import { Cover } from "./Cover";
 import { Gate } from "./Gate";
+import { GroundHero } from "./ground/GroundHero";
+import { GroundCountdown } from "./ground/GroundCountdown";
+import { GroundProgramme } from "./ground/GroundProgramme";
+import { GroundStory } from "./ground/GroundStory";
+import { GroundClosing, GroundDress, GroundGallery, GroundRsvp, GroundVenue, GroundVerse } from "./ground/GroundSections";
 import { Basket, CrossedCrossbows, LisuCouple, Lute, PompomGarland, SilverDiscRow } from "@/motifs/lisu";
 import { addOnInfo, hasPackage, packageInfo, packageOf } from "@/lib/packages";
 import { inLanguage, languagesOf } from "@/lib/language";
@@ -125,16 +130,17 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
             <>
               {/* .fx: the names appear letter by letter (Classic has it on the whole page) */}
               <div className={gate ? "fx" : undefined}>
-                <Hero couple={couple} t={t} shown={entered || phase === "leaving" || phase === "open"} />
+                {gate ? <GroundHero couple={couple} t={t} shown={entered} /> : <Hero couple={couple} t={t} shown={phase === "leaving" || phase === "open"} />}
               </div>
-              {couple.verse && <Verse verse={couple.verse} scenery={scenery} />}
-              <Countdown couple={couple} t={t} />
-              <Programme couple={couple} t={t} scenery={scenery} />
-              {withPages && <DressCode couple={couple} t={t} title={(text) => <SectionTitle>{text}</SectionTitle>} />}
+              {couple.verse && (gate ? <GroundVerse verse={couple.verse} /> : <Verse verse={couple.verse} scenery={scenery} />)}
+              {gate ? <GroundCountdown couple={couple} t={t} /> : <Countdown couple={couple} t={t} />}
+              {gate ? <GroundProgramme couple={couple} t={t} /> : <Programme couple={couple} t={t} scenery={scenery} />}
+              {withPages && (gate ? <GroundDress couple={couple} t={t} /> : <DressCode couple={couple} t={t} title={(text) => <SectionTitle>{text}</SectionTitle>} />)}
             </>
           )}
-          {withPages && page === "story" && <StoryPage couple={couple} t={t} />}
-          {hasGallery && (!withPages || page === "gallery") && (
+          {withPages && page === "story" && (gate ? <GroundStory couple={couple} t={t} /> : <StoryPage couple={couple} t={t} />)}
+          {gate && hasGallery && page === "gallery" && <GroundGallery couple={couple} t={t} />}
+          {!gate && hasGallery && (!withPages || page === "gallery") && (
             <section className={`${scenery ? "relative isolate overflow-hidden pt-32 sm:pt-28 " : "pt-14 "}px-5 pb-14 sm:px-10`}>
               {scenery === "forest" && <PineBranch side="left" />}
               {scenery === "blossom" && <BlossomBranch side="left" />}
@@ -148,9 +154,9 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
               {scenery === "blossom" && <Petals side="left" seed={29} />}
             </section>
           )}
-          {(!withPages || page === "home") && <Venue couple={couple} t={t} scenery={scenery} />}
-          {(!withPages || page === "rsvp") && <Rsvp couple={couple} t={t} scenery={scenery} />}
-          <Closing couple={couple} t={t} />
+          {(!withPages || page === "home") && (gate ? <GroundVenue couple={couple} t={t} wazeIcon={<WazeIcon />} /> : <Venue couple={couple} t={t} scenery={scenery} />)}
+          {(!withPages || page === "rsvp") && (gate ? <GroundRsvp couple={couple} t={t} /> : <Rsvp couple={couple} t={t} scenery={scenery} />)}
+          {gate ? <GroundClosing couple={couple} t={t} /> : <Closing couple={couple} t={t} />}
         </div>
       </main>
   );

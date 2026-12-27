@@ -9,9 +9,10 @@ type Photo = NonNullable<Couple["gallery"]>[number];
 /**
  * Classic and up: the couple's photos in a grid; tapping one opens it large,
  * with previous / next (buttons, arrow keys or a swipe) and Esc to close.
+ * `hung`: the photos hang from strings of lights instead (Signature's wedding ground).
  * With no photos, `placeholders` empty "Your photo here" frames show instead (samples).
  */
-export function Gallery({ photos, placeholders = 0, t }: { photos: Photo[]; placeholders?: number; t: Labels }) {
+export function Gallery({ photos, placeholders = 0, t, hung = false }: { photos: Photo[]; placeholders?: number; t: Labels; hung?: boolean }) {
   const [open, setOpen] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const touchX = useRef<number | null>(null);
@@ -29,7 +30,29 @@ export function Gallery({ photos, placeholders = 0, t }: { photos: Photo[]; plac
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
+      {hung && (
+        <ul className="grid grid-cols-2 gap-y-7 sm:grid-cols-3">
+          {photos.map((p, i) => (
+            <li key={p.src} className="relative pt-[25px]">
+              <LightString />
+              <div className="wg-photo px-2.5 sm:px-4" style={{ animationDelay: `${-i * 1.3}s` }}>
+                {/* the wooden peg */}
+                <span aria-hidden="true" className="relative z-10 mx-auto -mb-2.5 block h-[24px] w-[8px] rounded-[2px] bg-[linear-gradient(to_right,#8f5c31,#dba469_45%,#8a572d)] shadow-[0_2px_3px_rgb(0_0_0/0.5)]" />
+                <button
+                  type="button"
+                  onClick={() => setOpen(i)}
+                  aria-label={fill(t.galleryOpen, { n: i + 1, total })}
+                  className="block w-full cursor-pointer rounded-[3px] bg-[#fffaf0] p-2 pb-6 shadow-[0_16px_26px_-10px_rgb(0_0_0/0.8)] outline-none transition hover:brightness-105 focus-visible:ring-2 focus-visible:ring-[#f3c766]"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.src} alt={p.alt} loading="lazy" className={`aspect-[4/5] w-full ${p.fit === "contain" ? "object-contain" : "object-cover"}`} />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!hung && <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
         {photos.map((p, i) => (
           <li key={p.src} className={total % 2 && i === 0 ? "col-span-2 sm:col-span-1" : ""}>
             <button
@@ -48,7 +71,7 @@ export function Gallery({ photos, placeholders = 0, t }: { photos: Photo[]; plac
             </button>
           </li>
         ))}
-      </ul>
+      </ul>}
 
       <dialog
         ref={dialog}
@@ -91,6 +114,24 @@ export function Gallery({ photos, placeholders = 0, t }: { photos: Photo[]; plac
         )}
       </dialog>
     </>
+  );
+}
+
+/** One stretch of the light string: it sags to the middle, where the photo hangs, and joins the next one. */
+function LightString() {
+  return (
+    <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[34px]">
+      <svg viewBox="0 0 100 34" preserveAspectRatio="none" className="h-full w-full">
+        <path d="M0 6Q50 48 100 6" fill="none" stroke="#1c0f0a" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {[8, 22, 36, 64, 78, 92].map((x, k) => (
+        <span
+          key={x}
+          className="wg-glow absolute h-[9px] w-[9px] -translate-x-1/2 rounded-full bg-[#ffe3a0] shadow-[0_0_10px_4px_rgb(255_184_84/0.75)]"
+          style={{ left: `${x}%`, top: `${6 + 84 * (x / 100) * (1 - x / 100)}px`, animationDelay: `${-k * 0.6}s` }}
+        />
+      ))}
+    </div>
   );
 }
 

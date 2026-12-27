@@ -8,11 +8,12 @@ import type { Couple } from "@/types";
 export const signatureLisu: Couple = {
   slug: "signature-lisu",
   design: "woven-border",
-  theme: "lisu-wedding-blue",
+  theme: "lisu-festival",
   language: "en",
   package: "signature",
   pose: "musician",
   opening: "gate",
+  heroPhoto: { src: "/couples/signature-lisu/hero.webp", alt: "The couple in Lisu dress in front of the Petronas Twin Towers at dusk", focus: "50% 38%" },
   sample: true,
 
   groom: { name: "Abel", fullName: "Abel Ngwa Pha", parents: "Mr. & Mrs. Ngwa Seu" },
@@ -37,9 +38,9 @@ export const signatureLisu: Couple = {
 
   // Signature: the Our Story page and the dress code (made-up story for the sample).
   story: [
-    { title: "How We Met", date: "2019", text: "We met at a Lisu Christmas gathering in Kuala Lumpur, singing in the same choir.", image: "/couples/classic-lisu/gallery/couple-musician.svg" },
-    { title: "Growing Closer", date: "2021", text: "Sunday lunches after church turned into long walks and even longer phone calls.", image: "/couples/classic-lisu/gallery/couple-arm-in-arm.svg" },
-    { title: "The Proposal", date: "2026", text: "Abel asked at the New Year festival, between the dances, with both families nearby.", image: "/couples/classic-lisu/gallery/couple-dance.svg" },
+    { title: "How We Met", date: "2019", text: "We met at a Lisu Christmas gathering in Kuala Lumpur, singing in the same choir.", image: "/couples/classic-putao/gallery/01.webp" },
+    { title: "Growing Closer", date: "2021", text: "Sunday lunches after church turned into long walks and even longer phone calls.", image: "/couples/classic-putao/gallery/05.webp" },
+    { title: "The Proposal", date: "2026", text: "Abel asked at the New Year festival, between the dances, with both families nearby.", image: "/couples/classic-putao/gallery/06.webp" },
     { title: "Our Next Chapter", text: "Now we are ready to begin a new journey together as husband and wife, and we are so happy to have you be a part of it." },
   ],
   dressCode: {
@@ -92,8 +93,15 @@ export const signatureLisu: Couple = {
     },
   ],
 
-  // Empty photo frames, so visitors see where their photos go.
-  galleryPlaceholders: 6,
+  // The same six sample photos as classic-putao, until this sample has its own set.
+  gallery: [
+    { src: "/couples/classic-putao/gallery/01.webp", alt: "The couple in Lisu dress dancing towards each other under a big tree" },
+    { src: "/couples/classic-putao/gallery/02.webp", alt: "The couple in a suit and a white wedding gown in a sunlit courtyard" },
+    { src: "/couples/classic-putao/gallery/03-lake.webp", alt: "The bride in a deep red gown with a long train and the groom in navy by a lake railing" },
+    { src: "/couples/classic-putao/gallery/04.webp", alt: "The couple embracing on a promenade by the lake at sunset, a pink-domed mosque behind" },
+    { src: "/couples/classic-putao/gallery/05.webp", alt: "The couple in Lisu dress on the same lakeside promenade at sunset" },
+    { src: "/couples/classic-putao/gallery/06.webp", alt: "The couple in Lisu dress in front of the Petronas Twin Towers at dusk" },
+  ],
 
   music: { src: "/music/gentle-vows.mp3", volume: 0.5 },
 };
