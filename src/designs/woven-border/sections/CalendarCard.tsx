@@ -1,5 +1,6 @@
 import type { Couple } from "@/types";
 import type { Labels } from "@/i18n/labels";
+import { Particles } from "./Motion";
 import { formatDate, formatTime, localNum, monthGrid, monthTitle } from "@/lib/date";
 
 /**
@@ -17,7 +18,8 @@ export function CalendarCard({ couple, t }: { couple: Couple; t: Labels }) {
   const firstTime = couple.events[0]?.time;
   return (
     <div className="[text-shadow:none]">
-      <div className="mx-auto w-full max-w-[300px] rounded-2xl border border-metal-deep/30 bg-white/70 px-4 pb-4 pt-3.5 text-ink shadow-[0_14px_30px_-18px_rgb(0_0_0/0.45)] backdrop-blur-sm">
+      <div className="lit-card mx-auto w-full max-w-[300px] rounded-2xl border border-metal-deep/30 bg-white/70 px-4 pb-4 pt-3.5 text-ink shadow-[0_14px_30px_-18px_rgb(0_0_0/0.45)] backdrop-blur-sm">
+        <Particles>
         <p className="font-display text-[17px] uppercase tracking-[0.22em]">{monthTitle(couple.date, lang)}</p>
         <div className="mt-2.5 grid grid-cols-7 text-[11px] uppercase tracking-wide text-ink-soft">
           {t.weekdaysShort.map((w, i) => (
@@ -31,14 +33,16 @@ export function CalendarCard({ couple, t }: { couple: Couple; t: Labels }) {
             </span>
           ))}
         </div>
+        </Particles>
       </div>
 
+      <Particles>
       <p className="mt-4 font-display text-[18px]">
         {date.weekday}
         {firstTime && ` · ${formatTime(firstTime, lang)}`}
       </p>
       <p className="mt-1 font-display text-[18px] italic text-ink-soft">{couple.venue.name}</p>
-
+      </Particles>
     </div>
   );
 }

@@ -3,8 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { fill, type Labels } from "@/i18n/labels";
 import type { Couple } from "@/types";
+import { Anim, type AnimKind } from "./sections/Motion";
 
 type Photo = NonNullable<Couple["gallery"]>[number];
+
+/** Premium: how the hanging photos come in on the gallery page, in turn. */
+const PHOTOS: AnimKind[] = ["swing", "zoom", "flip", "drop", "focus", "left", "right"];
 
 /**
  * Classic and up: the couple's photos in a grid; tapping one opens it large,
@@ -18,6 +22,8 @@ export function Gallery({ photos, placeholders = 0, t, hung = false }: { photos:
   const dialog = useRef<HTMLDialogElement>(null);
   const touchX = useRef<number | null>(null);
   const total = photos.length;
+  // The strip on Home comes in as one piece, so photos waiting off to the side are never blank.
+  const enter = (i: number, photo: React.ReactNode) => (hung === true ? <Anim kind={PHOTOS[i % PHOTOS.length]} delay={i < 4 ? 0.5 + i * 0.25 : (i % 2) * 0.25}>{photo}</Anim> : photo);
   const strip = hung === "strip";
   const row = useRef<HTMLUListElement>(null);
   const slide = (way: number) => row.current?.scrollBy({ left: way * (row.current.firstElementChild?.clientWidth ?? 240), behavior: "smooth" });
@@ -39,7 +45,7 @@ export function Gallery({ photos, placeholders = 0, t, hung = false }: { photos:
           {photos.map((p, i) => (
             <li key={p.src} className={`relative pt-[25px] ${strip ? "w-full shrink-0 snap-center sm:w-1/3 sm:snap-start lg:w-1/4" : ""}`}>
               <LightString />
-              <div className="wg-photo px-2.5 sm:px-4" style={{ animationDelay: `${-i * 1.3}s` }}>
+              {enter(i, <div className="wg-photo px-2.5 sm:px-4" style={{ animationDelay: `${-i * 1.3}s` }}>
                 {/* the wooden peg */}
                 <span aria-hidden="true" className="relative z-10 mx-auto -mb-2.5 block h-[24px] w-[8px] rounded-[2px] bg-[linear-gradient(to_right,#8f5c31,#dba469_45%,#8a572d)] shadow-[0_2px_3px_rgb(0_0_0/0.5)]" />
                 <button
@@ -51,7 +57,7 @@ export function Gallery({ photos, placeholders = 0, t, hung = false }: { photos:
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.src} alt={p.alt} loading="lazy" className={`aspect-[4/5] w-full ${p.fit === "contain" ? "object-contain" : "object-cover"}`} />
                 </button>
-              </div>
+              </div>)}
             </li>
           ))}
         </ul>

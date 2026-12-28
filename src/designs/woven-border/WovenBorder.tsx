@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Couple } from "@/types";
 import { fill, labels, type Labels } from "@/i18n/labels";
+import { MotionOn } from "./sections/Motion";
 import { formatDate, formatTime, localNum } from "@/lib/date";
 import { googleMapsEmbedUrl, googleMapsUrl, wazeUrl, whatsappLink } from "@/lib/links";
 import { MusicButton, PinIcon, Reveal, SampleBar, StudioCredit, WhatsAppIcon, useCountdown, useMusic } from "@/components/shared";
@@ -136,8 +137,12 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
     <MusicButton playing={music.playing} onToggle={music.toggle} t={t} inBar={inBar} className="border border-metal/40 bg-night/70 text-metal hover:bg-night" />
   );
 
+  // Premium: the words and pictures animate in (sections/Motion.tsx).
+  const motion = gate && hasPackage(couple, "premium");
+
   const invitation = (
-      <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""} ${scenery ? "fx" : ""} ${gate && phase !== "open" ? "gate-wait" : ""}`}>
+    <MotionOn.Provider value={motion}>
+      <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""} ${scenery ? "fx" : ""} ${gate && phase !== "open" ? "gate-wait" : ""} ${motion ? "motion" : ""}`}>
         {/* The invitation card: full width on phones, framed by the woven background on wider
             screens (.ww-card in globals.css); the content sits in .ww-col. */}
         <div className="ww-card bg-paper text-ink">
@@ -145,7 +150,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
           {(!withPages || page === "home") && (
             <>
               {/* .fx: the names appear letter by letter (Classic has it on the whole page) */}
-              <div className={gate ? "fx" : undefined}>
+              <div className={gate && !motion ? "fx" : undefined}>
                 {gate ? <GroundHero couple={couple} t={t} shown={entered} /> : <Hero couple={couple} t={t} shown={phase === "leaving" || phase === "open"} />}
               </div>
               {couple.verse && (gate ? <GroundVerse verse={couple.verse} /> : <Verse verse={couple.verse} scenery={scenery} />)}
@@ -175,13 +180,14 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
           )}
           {(!withPages || page === "home") && (gate ? <GroundVenue couple={couple} t={t} wazeIcon={<WazeIcon />} /> : <Venue couple={couple} t={t} scenery={scenery} />)}
           {(!withPages || page === "rsvp") && (gate ? <GroundRsvp couple={couple} t={t} guest={guest} /> : <Rsvp couple={couple} t={t} scenery={scenery} />)}
-          {gate ? <GroundClosing couple={couple} t={t} /> : <Closing couple={couple} t={t} />}
+          {gate ? <GroundClosing key={page} couple={couple} t={t} /> : <Closing couple={couple} t={t} />}
         </div>
       </main>
+    </MotionOn.Provider>
   );
 
   return (
-    <div lang={lang}>
+    <div lang={lang} className={gate && couple.evening ? "evening" : undefined}>
       <SvgDefs />
       {!inBar && languageButton}
       {!gate && phase !== "open" && <Cover couple={couple} t={t} phase={phase} onOpen={open} />}
@@ -197,6 +203,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
           page={page}
           locked={page !== "home"}
           top={gateTop}
+          evening={couple.evening}
           onStart={() => {
             music.start();
             askForTilt();

@@ -3,6 +3,7 @@ import type { Labels } from "@/i18n/labels";
 import { Reveal } from "@/components/shared";
 import { Gallery } from "../Gallery";
 import { carpet } from "./GroundStory";
+import { Anim, Particles } from "../sections/Motion";
 import { Band, Bow, GroundTitle, TEAK } from "./parts";
 import { EveningSky } from "./GroundSections";
 
@@ -31,18 +32,22 @@ export function StoryPreview({ couple, t, onOpen }: { couple: Couple; t: Labels;
     <section className="overflow-hidden">
       <Band />
       <Reveal className="pb-16 pt-12 text-center">
-        <GroundTitle className="!text-[36px]">{t.storyHeading}</GroundTitle>
+        <GroundTitle enter="particles" className="!text-[36px]">{t.storyHeading}</GroundTitle>
         {photo && (
           <div className="relative mt-12">
             <div aria-hidden="true" className="absolute inset-x-0 top-1/2 h-[54%] -translate-y-1/2 shadow-[0_0_22px_rgb(60_20_10/0.4)]" style={carpet("bottom")} />
+            <Anim kind="swing">
             <div className="relative mx-auto w-[78%] max-w-[430px] -rotate-[1.4deg]">
               <img src={photo} alt="" loading="lazy" className="aspect-[4/5] w-full rounded-[8px] border-[9px] border-[#fffaf0] object-cover object-[50%_40%] shadow-[0_24px_36px_-14px_rgb(50_16_6/0.75),0_0_0_1px_#d9bf93] sm:aspect-[4/3]" />
               <Bow className="absolute -top-[26px] left-1/2 w-[62px] -translate-x-1/2" />
             </div>
+            </Anim>
           </div>
         )}
+        <Particles>
         <p className="mx-auto mb-7 mt-9 max-w-md px-7 font-display text-[20px] italic leading-relaxed [[lang=my]_&]:text-[17px] [[lang=my]_&]:not-italic [[lang=zh]_&]:not-italic">{t.storyExcerpt}</p>
-        <MoreButton label={t.storyMore} onClick={onOpen} />
+        </Particles>
+        <Anim kind="zoom"><MoreButton label={t.storyMore} onClick={onOpen} /></Anim>
       </Reveal>
     </section>
   );
@@ -54,13 +59,13 @@ export function GalleryPreview({ couple, t, onOpen }: { couple: Couple; t: Label
     <EveningSky>
       <div className="pb-14 pt-12 text-center">
         <Reveal>
-          <GroundTitle>{t.galleryHeading}</GroundTitle>
+          <GroundTitle enter="particles">{t.galleryHeading}</GroundTitle>
         </Reveal>
         <Reveal className="mt-6">
-          <Gallery photos={(couple.gallery ?? []).slice(0, 8)} t={t} hung="strip" />
+          <Anim kind="right"><Gallery photos={(couple.gallery ?? []).slice(0, 8)} t={t} hung="strip" /></Anim>
         </Reveal>
         <div className="mt-6">
-          <MoreButton label={t.galleryMore} onClick={onOpen} />
+          <Anim kind="zoom"><MoreButton label={t.galleryMore} onClick={onOpen} /></Anim>
         </div>
       </div>
     </EveningSky>

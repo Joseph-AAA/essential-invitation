@@ -2,6 +2,7 @@ import type { Couple } from "@/types";
 import { fill, type Labels } from "@/i18n/labels";
 import { localNum } from "@/lib/date";
 import { useCountdown } from "@/components/shared";
+import { Anim, Particles } from "../sections/Motion";
 import { Band } from "./parts";
 
 /**
@@ -51,13 +52,14 @@ export function GroundCountdown({ couple, t }: { couple: Couple; t: Labels }) {
     { key: "seconds", label: t.seconds },
   ] as const;
   return (
-    <section aria-labelledby="countdown-heading" className="relative isolate overflow-hidden bg-[#25152c] text-[#fff1d8]">
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-cover bg-[50%_30%] opacity-55" style={{ backgroundImage: "url(/ground/sunset.webp)" }} />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(28_14_38/0.88),rgb(48_20_42/0.62)_55%,rgb(28_12_26/0.9))]" />
+    <section aria-labelledby="countdown-heading" className="relative isolate overflow-hidden bg-[var(--wg-dusk)] text-[#fff1d8]">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-cover bg-[50%_30%] opacity-55" style={{ backgroundImage: "var(--wg-sky)" }} />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[image:var(--wg-shade)]" />
       <Band />
       <div className="mx-auto grid max-w-[560px] grid-cols-4 gap-2 px-3 sm:gap-6 sm:px-8" role="timer" aria-live="off">
         {units.map(({ key, label }, i) => (
-          <div key={key} className="wg-lantern flex flex-col items-center" style={{ animationDelay: `${-i * 1.1}s`, animationDuration: `${3.6 + (i % 3) * 0.5}s` }}>
+          <Anim key={key} kind="drop" delay={i * 0.15}>
+          <div className="wg-lantern flex flex-col items-center" style={{ animationDelay: `${-i * 1.1}s`, animationDuration: `${3.6 + (i % 3) * 0.5}s` }}>
             <span aria-hidden="true" className="w-[2px] bg-[linear-gradient(to_right,#5d3b22,#b98a56,#4a2d1a)]" style={{ height: DROP[i] }} />
             <div className="relative aspect-[100/170] w-full max-w-[104px]">
               <span aria-hidden="true" className="wg-glow absolute inset-[-35%] rounded-full bg-[radial-gradient(closest-side,rgb(255_178_74/0.55),transparent)]" style={{ animationDelay: `${-i * 0.7}s` }} />
@@ -68,11 +70,14 @@ export function GroundCountdown({ couple, t }: { couple: Couple; t: Labels }) {
             </div>
             <span className="mt-2.5 text-center text-[12px] uppercase tracking-[0.08em]">{label}</span>
           </div>
+          </Anim>
         ))}
       </div>
+      <Particles>
       <h2 id="countdown-heading" className="px-5 pb-12 pt-8 text-center font-display text-[24px] italic [[lang=my]_&]:not-italic [[lang=zh]_&]:not-italic leading-snug">
         {parts?.isComplete ? t.countdownComplete : t.countdownHeading}
       </h2>
+      </Particles>
       {parts && !parts.isComplete && <p className="sr-only">{fill(t.countdownSummary, { days: parts.days, hours: parts.hours, minutes: parts.minutes })}</p>}
       <Band />
     </section>

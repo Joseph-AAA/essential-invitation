@@ -32,10 +32,10 @@ function discs(): [number, number][] {
   return out;
 }
 
-export async function groundPreview(photo: NonNullable<Couple["heroPhoto"]>): Promise<string> {
+export async function groundPreview(photo: NonNullable<Couple["heroPhoto"]>, evening = false): Promise<string> {
   const [sunset, curtain, teak, disc, couple] = await Promise.all([
-    picture("ground/sunset.webp", "jpeg"),
-    picture("ground/curtain.webp", "png"),
+    picture(evening ? "evening/sky.webp" : "ground/sunset.webp", "jpeg"),
+    picture(evening ? "evening/curtain.webp" : "ground/curtain.webp", "png"),
     picture("ground/teak.webp", "jpeg"),
     picture("ground/disc.webp", "png"),
     picture(photo.src, "jpeg"),
@@ -57,7 +57,7 @@ export async function groundPreview(photo: NonNullable<Couple["heroPhoto"]>): Pr
       <clipPath id="rail"><rect x="12" y="30" width="732" height="72"/></clipPath>
       <clipPath id="frame"><path d="${arch(0, 0, 300, 390)}"/></clipPath>
       <clipPath id="photo"><path d="${arch(box.x, box.y, box.w, box.h)}"/></clipPath>
-      <radialGradient id="dark" cx="0.34" cy="0.56" r="0.5"><stop offset="0" stop-color="#2d1026" stop-opacity="0.84"/><stop offset="0.55" stop-color="#2d1026" stop-opacity="0.62"/><stop offset="1" stop-color="#2d1026" stop-opacity="0.12"/></radialGradient>
+      <radialGradient id="dark" cx="0.34" cy="0.56" r="0.5"><stop offset="0" stop-color="${evening ? "#090c20" : "#2d1026"}" stop-opacity="0.84"/><stop offset="0.55" stop-color="${evening ? "#090c20" : "#2d1026"}" stop-opacity="0.62"/><stop offset="1" stop-color="${evening ? "#090c20" : "#2d1026"}" stop-opacity="0.12"/></radialGradient>
       <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
     </defs>
     <image href="${sunset}" x="0" y="-190" width="1200" height="1800"/>

@@ -24,6 +24,10 @@ import { fill, type Labels } from "@/i18n/labels";
  */
 const GATE = {
   folder: "/gates/lisu",
+  /** The same pictures and cloud in the evening (`evening` in the couple's file). */
+  eveningFolder: "/gates/lisu-evening",
+  cloud: "/gates/cloud.webp",
+  eveningCloud: "/gates/cloud-evening.webp",
   frames: 77,
   /** How much scrolling the opening takes, in screen heights. */
   screens: 3.8,
@@ -51,7 +55,7 @@ const CLOUDS = [
   { x: 50, y: 48, size: 90, from: -1 },
 ];
 
-const src = (i: number) => `${GATE.folder}/${String(i).padStart(3, "0")}.webp`;
+const picturesOf = (folder: string) => (i: number) => `${folder}/${String(i).padStart(3, "0")}.webp`;
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const part = (p: number, [from, to]: number[]) => clamp((p - from) / (to - from));
 const soft = (n: number) => n * n * (3 - 2 * n);
@@ -80,11 +84,15 @@ type Props = {
   locked: boolean;
   /** Filled in here: where the top of the page is, in page pixels. */
   top: RefObject<() => number>;
+  /** The doors in the evening. */
+  evening?: boolean;
   /** The invitation. */
   children: ReactNode;
 };
 
-export function Gate({ couple, t, onStart, onArrive, onInside, guest, page, locked, top, children }: Props) {
+export function Gate({ couple, t, onStart, onArrive, onInside, guest, page, locked, top, evening = false, children }: Props) {
+  const folder = evening ? GATE.eveningFolder : GATE.folder;
+  const src = picturesOf(folder);
   const stage = useRef<HTMLElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -291,7 +299,7 @@ export function Gate({ couple, t, onStart, onArrive, onInside, guest, page, lock
       const i = order.shift();
       if (i === undefined || gone) return;
       const img = new Image();
-      img.src = src(i);
+      img.src = picturesOf(folder)(i);
       try {
         await img.decode();
         images[i] = img;
@@ -324,7 +332,7 @@ export function Gate({ couple, t, onStart, onArrive, onInside, guest, page, lock
       window.removeEventListener("touchend", touchEnd);
       window.removeEventListener("touchcancel", touchEnd);
     };
-  }, [onArrive, onInside, glide]);
+  }, [onArrive, onInside, glide, folder]);
 
   const open = () => {
     onStart();
@@ -354,10 +362,10 @@ export function Gate({ couple, t, onStart, onArrive, onInside, guest, page, lock
             </div>
           </div>
 
-          <div ref={veil} aria-hidden="true" className="absolute inset-0 bg-[color-mix(in_srgb,var(--t-paper)_45%,white)] opacity-0" />
+          <div ref={veil} aria-hidden="true" className={`absolute inset-0 opacity-0 ${evening ? "bg-[#1c2444]" : "bg-[color-mix(in_srgb,var(--t-paper)_45%,white)]"}`} />
           <div ref={mist} aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ visibility: "hidden" }}>
             {CLOUDS.map((c, i) => (
-              <img key={i} src="/gates/cloud.webp" alt="" className="absolute max-w-none opacity-0 will-change-transform" style={{ left: `${c.x}%`, top: `${c.y}%`, width: `${c.size}vmax`, height: `${c.size * 0.8}vmax` }} />
+              <img key={i} src={evening ? GATE.eveningCloud : GATE.cloud} alt="" className="absolute max-w-none opacity-0 will-change-transform" style={{ left: `${c.x}%`, top: `${c.y}%`, width: `${c.size}vmax`, height: `${c.size * 0.8}vmax` }} />
             ))}
           </div>
 

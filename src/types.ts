@@ -102,6 +102,12 @@ export interface Couple {
   /** How the invitation opens: the sealed envelope (default), or the Lisu doors tied with a ribbon (Signature and up). */
   opening?: "envelope" | "gate";
 
+  /**
+   * Premium, with the doors: the whole invitation in the evening — lit doors and curtains, stars over
+   * Hkakabo Razi, dark pages (.evening in globals.css; pictures from scripts/light-evening-pictures.py).
+   */
+  evening?: boolean;
+
   /** With the doors (`opening: "gate"`): the couple's photo in the hero's arch. `focus` = the part to keep in view, e.g. "50% 30%". */
   heroPhoto?: { src: string; alt: string; focus?: string };
 

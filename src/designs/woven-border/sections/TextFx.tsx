@@ -7,7 +7,7 @@ import { Fragment, type ReactNode } from "react";
  */
 
 /** Split into what a reader sees as single characters, so Burmese and other joined scripts stay whole. */
-function graphemes(text: string) {
+export function graphemes(text: string) {
   if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
     return Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), (s) => s.segment);
   }

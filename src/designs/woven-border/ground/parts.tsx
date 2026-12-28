@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Anim, Blink, Particles } from "../sections/Motion";
 import { Words } from "../sections/TextFx";
 
 /**
@@ -34,12 +34,16 @@ export function DiscRow({ className = "" }: { className?: string }) {
   );
 }
 
-export function GroundTitle({ children, className = "" }: { children: ReactNode; className?: string }) {
+/** `enter`: how the words come in on Premium (sections/Motion.tsx); elsewhere the title shows as usual. */
+export function GroundTitle({ children, className = "", enter }: { children: string; className?: string; enter: "particles" | "blink" | "wipe" }) {
+  const title = (
+      <h2 className={`font-display text-[32px] font-medium italic leading-tight [[lang=my]_&]:!text-[25px] [[lang=my]_&]:!leading-[1.7] [[lang=my]_&]:not-italic [[lang=zh]_&]:not-italic ${className}`}>
+        {enter === "blink" ? <Blink>{children}</Blink> : <Words>{children}</Words>}
+      </h2>
+  );
   return (
     <div className="text-center">
-      <h2 className={`font-display text-[32px] font-medium italic leading-tight [[lang=my]_&]:!text-[25px] [[lang=my]_&]:!leading-[1.7] [[lang=my]_&]:not-italic [[lang=zh]_&]:not-italic ${className}`}>
-        <Words>{children}</Words>
-      </h2>
+      {enter === "particles" ? <Particles>{title}</Particles> : enter === "wipe" ? <Anim kind="wipe">{title}</Anim> : title}
       <DiscRow className="mt-3" />
     </div>
   );

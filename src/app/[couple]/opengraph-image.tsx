@@ -75,7 +75,7 @@ async function respond(png: ImageResponse): Promise<Response> {
 
 /** Signature with the Lisu doors: light names on the left of the curtains-and-photo picture. */
 async function photoPreview(couple: Couple, photo: NonNullable<Couple["heroPhoto"]>): Promise<Response> {
-  const [regular, italic, background] = await Promise.all([cormorant("normal"), cormorant("italic"), groundPreview(photo)]);
+  const [regular, italic, background] = await Promise.all([cormorant("normal"), cormorant("italic"), groundPreview(photo, couple.evening)]);
   const fonts = [
     ...(regular ? [{ name: "Cormorant", data: regular, style: "normal" as const, weight: 500 as const }] : []),
     ...(italic ? [{ name: "Cormorant", data: italic, style: "italic" as const, weight: 500 as const }] : []),

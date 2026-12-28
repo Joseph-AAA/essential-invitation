@@ -250,6 +250,65 @@ body {
   .wg-lantern, .wg-photo, .wg-glow { animation: none; }
 }
 
+/* The sky behind the countdown and the photos. */
+:root {
+  --wg-sky: url(/ground/sunset.webp);
+  --wg-dusk: #25152c;
+  --wg-shade: linear-gradient(to bottom, rgb(28 14 38 / 0.88), rgb(48 20 42 / 0.64) 55%, rgb(28 12 26 / 0.9));
+}
+/* Premium in the evening (`evening: true`): the pages turn dark blue, the writing ivory; cards stay bright, as if lit. */
+.evening {
+  --wg-sky: url(/evening/sky.webp);
+  --wg-dusk: #0d1128;
+  --wg-shade: linear-gradient(to bottom, rgb(10 13 34 / 0.7), rgb(10 13 34 / 0.34) 50%, rgb(10 13 34 / 0.8));
+  --t-paper: color-mix(in srgb, var(--t-night) 45%, #131a3a);
+  --t-paper-deep: color-mix(in srgb, var(--t-night) 35%, #1d2650);
+  --t-ink: #fbeed6;
+  --t-ink-soft: #cdc3b8;
+  --t-metal-deep: #a08c66;
+}
+.evening nav { --t-paper: #fffaf0; }
+.evening .lit-card {
+  --t-paper: #fffaf0;
+  --t-paper-deep: #f1e4cc;
+  --t-ink: #2a1c1c;
+  --t-ink-soft: #6b544a;
+  --t-metal-deep: #8e7a5c;
+  color: var(--t-ink);
+  background-color: #fffaf0;
+  box-shadow: 0 0 60px -8px rgb(255 176 84 / 0.38), 0 26px 46px -20px rgb(0 0 0 / 0.8);
+}
+/* Small golden lights that rise, and stars that twinkle (ground/NightLights.tsx). */
+.wg-ember {
+  position: absolute;
+  bottom: -8px;
+  border-radius: 50%;
+  background: #ffdc8f;
+  box-shadow: 0 0 8px 2px rgb(255 170 70 / 0.75);
+  opacity: 0;
+  animation: wg-rise linear infinite;
+}
+@keyframes wg-rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 0.95; }
+  45% { transform: translate(var(--wg-drift), -40cqh); opacity: 0.55; }
+  70% { opacity: 0.85; }
+  100% { transform: translate(calc(var(--wg-drift) * -0.5), -88cqh); opacity: 0; }
+}
+.wg-star {
+  position: absolute;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: #fff8e6;
+  box-shadow: 0 0 5px 1px rgb(255 244 214 / 0.7);
+  animation: nm-twinkle 2.6s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg-ember { display: none; }
+  .wg-star { animation: none; }
+}
+
 /* Petals falling from the blossom branches of the Classic couple design (scenes/BlossomBackdrop.tsx). */
 .fb-petal {
   position: absolute;
@@ -364,4 +423,56 @@ body {
     filter: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- Premium: words and pictures that animate in (sections/Motion.tsx) ---------- */
+.motion section { overflow-x: clip; }
+/* The parts inside have their own entrances, so the usual fade-up is off (except where marked .keep). */
+.motion .reveal:not(.keep) { opacity: 1; transform: none; transition: none; }
+.px-words { opacity: 0; }
+.px-words.is-in { opacity: 1; transition: opacity 0.45s ease; }
+.blink-on { opacity: 0; }
+.blink.is-in .blink-on { opacity: 1; animation: blink-on 0.75s linear backwards; }
+@keyframes blink-on {
+  0% { opacity: 0; }
+  12% { opacity: 1; text-shadow: 0 0 18px #ffd98a, 0 0 6px #fff3cf; }
+  24% { opacity: 0.08; }
+  40% { opacity: 0.9; text-shadow: 0 0 14px #ffd98a; }
+  54% { opacity: 0.18; }
+  72% { opacity: 1; text-shadow: 0 0 16px #ffd98a, 0 0 5px #fff3cf; }
+  84% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+.an { opacity: 0; }
+/* Written out in full: the build drops a short `animation:` that has no name. */
+.an.is-in { opacity: 1; animation-duration: 1.3s; animation-timing-function: cubic-bezier(0.3, 0.7, 0.25, 1); animation-fill-mode: backwards; }
+.an-wipe.is-in { animation-name: an-wipe; animation-duration: 1.2s; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+.an-zoom.is-in { animation-name: an-zoom; }
+.an-left.is-in { animation-name: an-left; }
+.an-right.is-in { animation-name: an-right; }
+.an-flip.is-in { animation-name: an-flip; animation-duration: 1.5s; }
+.an-focus.is-in { animation-name: an-focus; animation-duration: 1.6s; }
+.an-drop.is-in { animation-name: an-drop; animation-duration: 1.3s; animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1); }
+.an-swing { transform-origin: 50% 0; }
+.an-swing.is-in { animation-name: an-swing; animation-duration: 2s; animation-timing-function: ease-out; }
+.an-rise.is-in { animation-name: an-rise; }
+@keyframes an-wipe {
+  from { clip-path: inset(-12px 100% -12px -12px); }
+  to { clip-path: inset(-12px -12px -12px -12px); }
+}
+@keyframes an-zoom { from { opacity: 0; transform: scale(0.35); } }
+@keyframes an-left { from { opacity: 0; transform: translateX(-220px) rotate(-9deg); } }
+@keyframes an-right { from { opacity: 0; transform: translateX(220px) rotate(9deg); } }
+@keyframes an-flip { from { opacity: 0; transform: perspective(900px) rotateY(88deg); } }
+@keyframes an-focus { from { opacity: 0; filter: blur(20px); transform: scale(1.18); } }
+@keyframes an-drop { from { opacity: 0; transform: translateY(-130px); } }
+@keyframes an-swing {
+  0% { opacity: 0; transform: rotate(-20deg); }
+  40% { opacity: 1; transform: rotate(11deg); }
+  65% { transform: rotate(-4deg); }
+  85% { transform: rotate(2deg); }
+}
+@keyframes an-rise { from { opacity: 0; transform: translateY(46px); } }
+@media (prefers-reduced-motion: reduce) {
+  .an, .blink-on, .px-words { opacity: 1; }
 }

@@ -23,7 +23,7 @@ const BREEZE = {
 const PIC = { w: 756, h: 1344, half: 378, railTop: 39, railBottom: 97, lift: 15, still: 245, bow: 750 };
 const STRIP = 7;
 
-export function Curtains({ className = "" }: { className?: string }) {
+export function Curtains({ className = "", src = "/ground/curtain.webp" }: { className?: string; src?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -98,7 +98,7 @@ export function Curtains({ className = "" }: { className?: string }) {
       draw(0);
       run();
     };
-    img.src = "/ground/curtain.webp";
+    img.src = src;
     sizes.observe(canvas);
     views.observe(canvas);
     return () => {
@@ -107,7 +107,7 @@ export function Curtains({ className = "" }: { className?: string }) {
       views.disconnect();
       img.onload = null;
     };
-  }, []);
+  }, [src]);
 
   return <canvas ref={ref} aria-hidden="true" className={`pointer-events-none absolute inset-0 h-full w-full ${className}`} />;
 }
