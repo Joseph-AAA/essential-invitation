@@ -6,7 +6,7 @@ import type { Couple } from "@/types";
  *   essential  – one page: names, verse, countdown, programme, venue, RSVP by WhatsApp
  *   classic    – + the drawn couple in the hero, online RSVP form + guest list, gallery, 2nd language
  *   signature  – + 3D-look layered hero (tilt, mouse, scroll), menu bar with pages: Our Story, Gallery, RSVP; dress code
- *   premium    – (planned) + the couple's own photo in the hero
+ *   premium    – + the couple's film in the hero (`heroFilm`), a taste of the story and gallery on Home; on request: guests' own names (`guestNames`)
  */
 export const packageOrder = ["essential", "classic", "signature", "premium"] as const;
 export type PackageId = (typeof packageOrder)[number];

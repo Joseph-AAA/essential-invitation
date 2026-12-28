@@ -1,10 +1,12 @@
 import type { Couple } from "@/types";
 import { fill, type Labels } from "@/i18n/labels";
 import { formatDate } from "@/lib/date";
+import { hasPackage } from "@/lib/packages";
 import { Reveal } from "@/components/shared";
 import { CalendarCard } from "../sections/CalendarCard";
 import { letters } from "../sections/TextFx";
 import { Curtains } from "./Curtains";
+import { HeroFilm } from "./HeroFilm";
 import { Band, DiscRow, TEAK } from "./parts";
 
 /**
@@ -30,12 +32,13 @@ const DISCS = (() => {
   return out;
 })();
 
-function PhotoArch({ photo }: { photo: NonNullable<Couple["heroPhoto"]> }) {
+function PhotoArch({ photo, film }: { photo: NonNullable<Couple["heroPhoto"]>; film?: string }) {
   return (
     <div className={`relative mx-auto aspect-[300/390] ${PHOTO_WIDTH} drop-shadow-[0_18px_26px_rgb(20_6_10/0.55)]`}>
       <div className="absolute inset-0 rounded-b-[10px] rounded-t-full bg-cover p-[8%]" style={{ backgroundImage: TEAK }}>
-        <div className="h-full w-full overflow-hidden rounded-b-[3px] rounded-t-full border-2 border-[#a81f2b] shadow-[0_0_0_2px_#e3b04b]">
+        <div className="relative h-full w-full overflow-hidden rounded-b-[3px] rounded-t-full border-2 border-[#a81f2b] shadow-[0_0_0_2px_#e3b04b]">
           <img src={photo.src} alt={photo.alt} className="h-full w-full object-cover" style={{ objectPosition: photo.focus ?? "50% 40%" }} />
+          {film && <HeroFilm src={film} focus={photo.focus ?? "50% 40%"} />}
         </div>
       </div>
       <svg viewBox="0 0 300 390" aria-hidden="true" className="absolute inset-0 h-full w-full">
@@ -61,7 +64,7 @@ export function GroundHero({ couple, t, shown }: { couple: Couple; t: Labels; sh
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-[62%] bg-[radial-gradient(75%_60%_at_50%_62%,rgb(45_16_38/0.86),rgb(45_16_38/0.5)_55%,transparent)]" />
         <Curtains className="-z-10" />
         <div className="flex flex-1 flex-col items-center px-5 pb-[8.5rem] pt-[clamp(58px,10svh,84px)] text-center text-[#fff6e6]">
-          {couple.heroPhoto && <PhotoArch photo={couple.heroPhoto} />}
+          {couple.heroPhoto && <PhotoArch photo={couple.heroPhoto} film={hasPackage(couple, "premium") ? couple.heroFilm : undefined} />}
           <p className="fx-rise mt-5 font-display text-[13px] uppercase tracking-[0.32em] [text-shadow:0_1px_8px_rgb(30_8_20/0.9)]" style={at(0.15)}>
             {t.weddingOf}
           </p>

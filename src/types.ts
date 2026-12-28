@@ -105,6 +105,18 @@ export interface Couple {
   /** With the doors (`opening: "gate"`): the couple's photo in the hero's arch. `focus` = the part to keep in view, e.g. "50% 30%". */
   heroPhoto?: { src: string; alt: string; focus?: string };
 
+  /**
+   * Premium: a short silent film (mp4, H.264) that plays over `heroPhoto` in the arch. `heroPhoto` should be its
+   * first picture, in the same shape: it shows until the film plays, and in place of it for people who ask for less motion.
+   */
+  heroFilm?: string;
+
+  /**
+   * Premium, only when the couple asks for it: each guest's own link ("?to=Uncle%20David") shows their name
+   * at the doors and fills it in on the RSVP form (src/lib/guest.ts). Off when left out.
+   */
+  guestNames?: boolean;
+
   /** Optional background music in public/couples/<slug>/. Starts when the guest opens the envelope. */
   music?: { src: string; volume?: number };
 }

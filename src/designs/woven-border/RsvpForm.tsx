@@ -30,9 +30,10 @@ function Field({ id, label, error, optional, children }: { id: string; label: st
 }
 
 /** Online RSVP (Classic and up): one reply per household, saved to the couple's guest list. */
-export function RsvpForm({ slug, t, whatsappHref }: { slug: string; t: Labels; whatsappHref?: string }) {
+/** `guest`: the name from the guest's own link (Premium), already filled in; they can change it. */
+export function RsvpForm({ slug, t, whatsappHref, guest = "" }: { slug: string; t: Labels; whatsappHref?: string; guest?: string }) {
   const id = useId();
-  const [v, setV] = useState<RsvpValues>(empty);
+  const [v, setV] = useState<RsvpValues>({ ...empty, name: guest });
   const [errors, setErrors] = useState<RsvpErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [done, setDone] = useState<{ name: string; attending: boolean; saved: boolean } | null>(null);
@@ -56,7 +57,7 @@ export function RsvpForm({ slug, t, whatsappHref }: { slug: string; t: Labels; w
     try {
       const res = await sendRsvp(slug, v);
       if (res.ok) {
-        setDone({ name: v.name.trim().split(/\s+/)[0], attending: v.attending === "yes", saved: res.saved });
+        setDone({ name: v.name.trim() === guest ? guest : v.name.trim().split(/\s+/)[0], attending: v.attending === "yes", saved: res.saved });
         setStatus("idle");
       } else if (res.reason === "invalid") {
         setErrors(res.errors ?? {});

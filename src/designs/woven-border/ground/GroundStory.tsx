@@ -5,10 +5,11 @@ import { Reveal } from "@/components/shared";
 import { Band, Bow, Disc, GroundTitle } from "./parts";
 
 /** The red woven carpet: gold, navy and white stripes along both edges, and a fine weave. */
-const CARPET = {
+/** `across`: the way the stripes follow each other ("right" for a carpet running down the page, "bottom" for one lying across it). */
+export const carpet = (across: "right" | "bottom") => ({
   backgroundImage:
-    "repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.13) 0 1px, transparent 1px 4px), linear-gradient(to right, #d9a640 0 3%, #28345f 3% 9%, #f3e6cc 9% 11%, #b3202d 11% 17%, #d9a640 17% 19%, #a51b28 19% 45%, #d9a640 45% 47%, #c22a37 47% 53%, #d9a640 53% 55%, #a51b28 55% 81%, #d9a640 81% 83%, #b3202d 83% 89%, #f3e6cc 89% 91%, #28345f 91% 97%, #d9a640 97%)",
-};
+    `repeating-linear-gradient(to ${across === "right" ? "bottom" : "right"}, rgb(0 0 0 / 0.13) 0 1px, transparent 1px 4px), linear-gradient(to ${across}, #d9a640 0 3%, #28345f 3% 9%, #f3e6cc 9% 11%, #b3202d 11% 17%, #d9a640 17% 19%, #a51b28 19% 45%, #d9a640 45% 47%, #c22a37 47% 53%, #d9a640 53% 55%, #a51b28 55% 81%, #d9a640 81% 83%, #b3202d 83% 89%, #f3e6cc 89% 91%, #28345f 91% 97%, #d9a640 97%)`,
+});
 
 /** "Our Story": the red carpet runs down the page, with a card for each milestone on alternating sides. */
 export function GroundStory({ couple, t }: { couple: Couple; t: Labels }) {
@@ -23,7 +24,7 @@ export function GroundStory({ couple, t }: { couple: Couple; t: Labels }) {
         </Reveal>
 
         <div className="relative mx-auto mt-10 max-w-[680px] pb-12 pt-8">
-          <div aria-hidden="true" className="absolute inset-y-0 left-1/2 w-[38%] max-w-[190px] -translate-x-1/2 shadow-[0_0_22px_rgb(60_20_10/0.4)]" style={CARPET}>
+          <div aria-hidden="true" className="absolute inset-y-0 left-1/2 w-[38%] max-w-[190px] -translate-x-1/2 shadow-[0_0_22px_rgb(60_20_10/0.4)]" style={carpet("right")}>
             {/* the fringe at both ends */}
             {["-top-[10px]", "-bottom-[10px]"].map((edge) => (
               <span key={edge} className={`absolute inset-x-0 h-[10px] bg-[repeating-linear-gradient(to_right,#efe0c2_0_2px,transparent_2px_5px)] ${edge}`} />

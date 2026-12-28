@@ -22,13 +22,22 @@ export function GroundVerse({ verse }: { verse: NonNullable<Couple["verse"]> }) 
   );
 }
 
-/** Photos hanging from strings of lights in the evening. */
-export function GroundGallery({ couple, t }: { couple: Couple; t: Labels }) {
+/** The evening sky behind the photos. */
+export function EveningSky({ children }: { children: ReactNode }) {
   return (
     <section className="relative isolate overflow-hidden bg-[#25152c] text-[#fff1d8]">
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-cover bg-[50%_30%] opacity-50" style={{ backgroundImage: "url(/ground/sunset.webp)" }} />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(28_14_38/0.88),rgb(48_20_42/0.66)_55%,rgb(28_12_26/0.9))]" />
       <Band />
+      {children}
+    </section>
+  );
+}
+
+/** Photos hanging from strings of lights in the evening. */
+export function GroundGallery({ couple, t }: { couple: Couple; t: Labels }) {
+  return (
+    <EveningSky>
       <div className="pb-16 pt-12">
         <Reveal>
           <GroundTitle>{t.galleryHeading}</GroundTitle>
@@ -37,7 +46,7 @@ export function GroundGallery({ couple, t }: { couple: Couple; t: Labels }) {
           <Gallery photos={couple.gallery ?? []} placeholders={couple.galleryPlaceholders} t={t} hung />
         </Reveal>
       </div>
-    </section>
+    </EveningSky>
   );
 }
 
@@ -141,7 +150,7 @@ export function GroundVenue({ couple, t, wazeIcon }: { couple: Couple; t: Labels
 }
 
 /** The reply form as an ivory card tied with the red ribbon. */
-export function GroundRsvp({ couple, t }: { couple: Couple; t: Labels }) {
+export function GroundRsvp({ couple, t, guest }: { couple: Couple; t: Labels; guest?: string }) {
   const date = formatDate(couple.date, couple.language);
   const message = fill(t.rsvpWhatsapp, { couple: `${couple.groom.name} & ${couple.bride.name}`, date: date.long });
   return (
@@ -156,7 +165,7 @@ export function GroundRsvp({ couple, t }: { couple: Couple; t: Labels }) {
                 <GroundTitle className="text-[#33201a]">{t.rsvpHeading}</GroundTitle>
                 {/* the card is the frame, so the form itself has none */}
                 <div className="[&>div]:border-0 [&>div]:bg-transparent [&>form]:border-0 [&>form]:bg-transparent">
-                  <RsvpForm slug={couple.slug} t={t} whatsappHref={couple.sample ? undefined : whatsappLink(couple.rsvp.whatsapp, message)} />
+                  <RsvpForm key={guest} guest={guest} slug={couple.slug} t={t} whatsappHref={couple.sample ? undefined : whatsappLink(couple.rsvp.whatsapp, message)} />
                 </div>
               </div>
             </div>

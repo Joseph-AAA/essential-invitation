@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Couple } from "@/types";
 import { fill, labels, type Labels } from "@/i18n/labels";
 import { formatDate, formatTime, localNum } from "@/lib/date";
@@ -11,9 +11,11 @@ import { Gate } from "./Gate";
 import { GroundHero } from "./ground/GroundHero";
 import { GroundCountdown } from "./ground/GroundCountdown";
 import { GroundProgramme } from "./ground/GroundProgramme";
+import { GalleryPreview, StoryPreview } from "./ground/GroundPreviews";
 import { GroundStory } from "./ground/GroundStory";
 import { GroundClosing, GroundDress, GroundGallery, GroundRsvp, GroundVenue, GroundVerse } from "./ground/GroundSections";
 import { Basket, CrossedCrossbows, LisuCouple, Lute, PompomGarland, SilverDiscRow } from "@/motifs/lisu";
+import { guestFrom } from "@/lib/guest";
 import { addOnInfo, hasPackage, packageInfo, packageOf } from "@/lib/packages";
 import { inLanguage, languagesOf } from "@/lib/language";
 import type { Language } from "@/types";
@@ -36,6 +38,8 @@ import { PEAK_SPACE as PAINTED_PEAK_SPACE, PutaoPainting } from "./scenes/PutaoP
 
 /** Classic's moving scenery: "forest" = pines and snow (Hkakabo Razi), "blossom" = blossoms and petals (the drawn couple). */
 type Scenery = "forest" | "blossom" | null;
+
+const noChange = () => () => {};
 
 type Phase = "closed" | "opening" | "leaving" | "open";
 
@@ -68,6 +72,9 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
   const [phase, setPhase] = useState<Phase>("closed");
   // The Lisu doors instead of the envelope: they open as the guest scrolls, and clouds clear on the invitation.
   const gate = couple.opening === "gate" && hasPackage(couple, "signature");
+  // Premium with `guestNames`: the guest's name from their own link (read in the browser; the page itself is the same for everyone).
+  const linkGuest = useSyncExternalStore(noChange, () => guestFrom(window.location.search), () => "");
+  const guest = couple.guestNames && hasPackage(couple, "premium") ? linkGuest : "";
   const gateTop = useRef<() => number>(() => 0);
   const [entered, setEntered] = useState(false);
   const onInside = useCallback((inside: boolean) => {
@@ -108,7 +115,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
     return () => window.removeEventListener("hashchange", fromHash);
   }, [withPages]);
   const goTo = (p: PageId) => {
-    window.history.pushState(null, "", p === "home" ? window.location.pathname : `#${p}`);
+    window.history.pushState(null, "", p === "home" ? window.location.pathname + window.location.search : `#${p}`);
     setPage(p);
     // With the doors, Gate goes to the top of a new page itself.
     if (!gate) window.scrollTo({ top: 0 });
@@ -138,6 +145,9 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
               {gate ? <GroundCountdown couple={couple} t={t} /> : <Countdown couple={couple} t={t} />}
               {gate ? <GroundProgramme couple={couple} t={t} /> : <Programme couple={couple} t={t} scenery={scenery} />}
               {withPages && (gate ? <GroundDress couple={couple} t={t} /> : <DressCode couple={couple} t={t} title={(text) => <SectionTitle>{text}</SectionTitle>} />)}
+              {/* Premium: a taste of both pages on Home */}
+              {gate && hasPackage(couple, "premium") && !!couple.story?.length && <StoryPreview couple={couple} t={t} onOpen={() => goTo("story")} />}
+              {gate && hasPackage(couple, "premium") && !!couple.gallery?.length && <GalleryPreview couple={couple} t={t} onOpen={() => goTo("gallery")} />}
             </>
           )}
           {withPages && page === "story" && (gate ? <GroundStory couple={couple} t={t} /> : <StoryPage couple={couple} t={t} />)}
@@ -157,7 +167,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
             </section>
           )}
           {(!withPages || page === "home") && (gate ? <GroundVenue couple={couple} t={t} wazeIcon={<WazeIcon />} /> : <Venue couple={couple} t={t} scenery={scenery} />)}
-          {(!withPages || page === "rsvp") && (gate ? <GroundRsvp couple={couple} t={t} /> : <Rsvp couple={couple} t={t} scenery={scenery} />)}
+          {(!withPages || page === "rsvp") && (gate ? <GroundRsvp couple={couple} t={t} guest={guest} /> : <Rsvp couple={couple} t={t} scenery={scenery} />)}
           {gate ? <GroundClosing couple={couple} t={t} /> : <Closing couple={couple} t={t} />}
         </div>
       </main>
@@ -177,6 +187,7 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
           t={t}
           onArrive={onArrive}
           onInside={onInside}
+          guest={guest}
           page={page}
           locked={page !== "home"}
           top={gateTop}

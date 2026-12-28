@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { Couple } from "@/types";
-import type { Labels } from "@/i18n/labels";
+import { fill, type Labels } from "@/i18n/labels";
 
 /**
  * "Gate" opening (`opening: "gate"` in the couple's file), instead of the envelope: Lisu doors tied
@@ -72,6 +72,8 @@ type Props = {
   onArrive: () => void;
   /** Whether the guest is in the invitation (true) or at the doors (false). */
   onInside: (inside: boolean) => void;
+  /** Premium: the guest's name from their own link, shown in the line above the couple's names. */
+  guest?: string;
   /** The page being shown; changing it goes to the top of the new page. */
   page: string;
   /** No doors above this page (every page but Home). */
@@ -82,7 +84,7 @@ type Props = {
   children: ReactNode;
 };
 
-export function Gate({ couple, t, onStart, onArrive, onInside, page, locked, top, children }: Props) {
+export function Gate({ couple, t, onStart, onArrive, onInside, guest, page, locked, top, children }: Props) {
   const stage = useRef<HTMLElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -361,7 +363,11 @@ export function Gate({ couple, t, onStart, onArrive, onInside, page, locked, top
 
           <div ref={words} className="absolute inset-x-0 top-0 mx-auto flex h-[100svh] flex-col items-center justify-between text-center text-white md:max-w-[calc(100vh*9/16)]">
             <div className="w-full bg-[linear-gradient(to_bottom,rgb(20_8_6/0.92),rgb(20_8_6/0.84)_70%,transparent)] px-5 pb-12 pt-[4.1rem] [text-shadow:0_1px_8px_rgb(0_0_0/0.6)]">
-              <p className="font-display text-[13px] uppercase tracking-[0.3em]">{t.youAreInvited}</p>
+              {guest ? (
+                <p className="mx-auto max-w-[330px] break-words font-display text-[18px] leading-snug text-[#ffe9bd] [[lang=my]_&]:text-[15.5px] [[lang=my]_&]:leading-[1.7]">{fill(t.guestInvited, { name: guest })}</p>
+              ) : (
+                <p className="font-display text-[13px] uppercase tracking-[0.3em]">{t.youAreInvited}</p>
+              )}
               <p className="mt-1.5 font-display text-[clamp(30px,8.8vw,42px)] italic leading-tight">
                 {couple.groom.name} <span className="text-[#f0c564]">&amp;</span> {couple.bride.name}
               </p>

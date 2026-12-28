@@ -9,14 +9,18 @@ type Photo = NonNullable<Couple["gallery"]>[number];
 /**
  * Classic and up: the couple's photos in a grid; tapping one opens it large,
  * with previous / next (buttons, arrow keys or a swipe) and Esc to close.
- * `hung`: the photos hang from strings of lights instead (Signature's wedding ground).
+ * `hung`: the photos hang from strings of lights instead (Signature's wedding ground);
+ * `hung="strip"`: on one long string to swipe sideways (Premium's Home page).
  * With no photos, `placeholders` empty "Your photo here" frames show instead (samples).
  */
-export function Gallery({ photos, placeholders = 0, t, hung = false }: { photos: Photo[]; placeholders?: number; t: Labels; hung?: boolean }) {
+export function Gallery({ photos, placeholders = 0, t, hung = false }: { photos: Photo[]; placeholders?: number; t: Labels; hung?: boolean | "strip" }) {
   const [open, setOpen] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const touchX = useRef<number | null>(null);
   const total = photos.length;
+  const strip = hung === "strip";
+  const row = useRef<HTMLUListElement>(null);
+  const slide = (way: number) => row.current?.scrollBy({ left: way * (row.current.firstElementChild?.clientWidth ?? 240), behavior: "smooth" });
   const go = (step: number) => setOpen((i) => (i === null ? i : (i + step + total) % total));
 
   useEffect(() => {
@@ -31,9 +35,9 @@ export function Gallery({ photos, placeholders = 0, t, hung = false }: { photos:
   return (
     <>
       {hung && (
-        <ul className="grid grid-cols-2 gap-y-7 sm:grid-cols-3">
+        <ul ref={row} className={strip ? "flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden px-[17%] pb-8 [scrollbar-width:none] sm:px-0 [&::-webkit-scrollbar]:hidden" : "grid grid-cols-2 gap-y-7 sm:grid-cols-3"}>
           {photos.map((p, i) => (
-            <li key={p.src} className="relative pt-[25px]">
+            <li key={p.src} className={`relative pt-[25px] ${strip ? "w-full shrink-0 snap-center sm:w-1/3 sm:snap-start lg:w-1/4" : ""}`}>
               <LightString />
               <div className="wg-photo px-2.5 sm:px-4" style={{ animationDelay: `${-i * 1.3}s` }}>
                 {/* the wooden peg */}
@@ -51,6 +55,15 @@ export function Gallery({ photos, placeholders = 0, t, hung = false }: { photos:
             </li>
           ))}
         </ul>
+      )}
+      {strip && total > 1 && (
+        <div className="flex justify-center gap-4">
+          {([[-1, t.galleryBack, "‹"], [1, t.galleryOn, "›"]] as const).map(([way, label, sign]) => (
+            <button key={way} type="button" onClick={() => slide(way)} aria-label={label} className="grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-[#f3c766]/60 bg-black/25 pb-1 text-[24px] leading-none text-[#ffe9bd] hover:bg-black/45">
+              {sign}
+            </button>
+          ))}
+        </div>
       )}
       {!hung && <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
         {photos.map((p, i) => (
