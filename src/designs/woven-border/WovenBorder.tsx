@@ -129,12 +129,19 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
     setPhase("opening");
   };
 
+  // Both buttons float in the top corners; with the menu bar they sit inside it.
+  const inBar = withPages && phase === "open";
+  const languageButton = <LanguageButton languages={languages} current={lang} onChange={chooseLanguage} inBar={inBar} />;
+  const musicButton = music.enabled && phase === "open" && (
+    <MusicButton playing={music.playing} onToggle={music.toggle} t={t} inBar={inBar} className="border border-metal/40 bg-night/70 text-metal hover:bg-night" />
+  );
+
   const invitation = (
       <main className={`woven min-h-screen ${couple.sample ? "pb-36" : ""} ${scenery ? "fx" : ""} ${gate && phase !== "open" ? "gate-wait" : ""}`}>
         {/* The invitation card: full width on phones, framed by the woven background on wider
             screens (.ww-card in globals.css); the content sits in .ww-col. */}
         <div className="ww-card bg-paper text-ink">
-          {withPages && <MenuBar page={page} onChange={goTo} t={t} pages={pages} />}
+          {withPages && <MenuBar page={page} onChange={goTo} t={t} pages={pages} left={inBar && languageButton} right={inBar && musicButton} />}
           {(!withPages || page === "home") && (
             <>
               {/* .fx: the names appear letter by letter (Classic has it on the whole page) */}
@@ -176,10 +183,9 @@ export function WovenBorder({ couple: base, designName }: { couple: Couple; desi
   return (
     <div lang={lang}>
       <SvgDefs />
-      {/* With the Signature menu bar it becomes a round globe button, so it fits beside the menu. */}
-      <LanguageButton languages={languages} current={lang} onChange={chooseLanguage} compact={withPages && phase === "open"} />
+      {!inBar && languageButton}
       {!gate && phase !== "open" && <Cover couple={couple} t={t} phase={phase} onOpen={open} />}
-      {music.enabled && phase === "open" && <div className={gate ? "gate-in relative z-40" : undefined}><MusicButton playing={music.playing} onToggle={music.toggle} t={t} className="border border-metal/40 bg-night/70 text-metal hover:bg-night" /></div>}
+      {!inBar && musicButton}
 
       {gate ? (
         <Gate

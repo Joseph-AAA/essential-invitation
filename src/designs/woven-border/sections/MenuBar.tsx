@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { Labels } from "@/i18n/labels";
 
 /** The pages of a Signature invitation, in menu order. Add a page here and in WovenBorder's `pages`. */
@@ -15,13 +16,16 @@ const icons: Record<PageId, string> = {
 
 /**
  * Signature and up: the menu bar along the top of the invitation, between the
- * language button (left) and the music button (right).
+ * language button (`left`) and the music button (`right`). Both sit inside the bar, centred in it:
+ * as separate floating buttons they slid away from the bar while scrolling on iPhones.
  * Easy changes: colours (bg-night, text-metal, the active text-paper), icon paths above, label sizes.
  */
-export function MenuBar({ page, onChange, t, pages }: { page: PageId; onChange: (p: PageId) => void; t: Labels; pages: PageId[] }) {
+export function MenuBar({ page, onChange, t, pages, left, right }: { page: PageId; onChange: (p: PageId) => void; t: Labels; pages: PageId[]; left?: ReactNode; right?: ReactNode }) {
   const label: Record<PageId, string> = { home: t.navHome, story: t.navStory, gallery: t.navGallery, rsvp: t.navRsvp };
   return (
     <nav aria-label={t.menuLabel} className="sticky top-0 z-30 bg-night/95 px-[64px] backdrop-blur sm:px-20">
+      <div className="absolute inset-y-0 left-3 flex items-center">{left}</div>
+      <div className="absolute inset-y-0 right-3 flex items-center">{right}</div>
       <ul className="mx-auto flex max-w-md justify-between">
         {pages.map((p) => (
           <li key={p} className="flex-1">

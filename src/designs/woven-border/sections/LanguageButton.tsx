@@ -8,13 +8,13 @@ import type { Language } from "@/types";
  * The guest's language button, fixed at the top left.
  * - 2 languages (Classic): one tap switches to the other language.
  * - 3–4 languages (Signature and up): a tap opens a short list to choose from.
- * `compact` makes it a round globe icon (used beside the Signature menu bar).
+ * `inBar` makes it a round globe icon that sits in the Signature menu bar.
  * Colours come from the theme (night / metal), like the music button.
  */
 
 const BUTTON = "inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-metal/40 bg-night/70 text-[14px] text-metal backdrop-blur transition hover:bg-night";
 
-export function LanguageButton({ languages, current, onChange, compact }: { languages: Language[]; current: Language; onChange: (lang: Language) => void; compact: boolean }) {
+export function LanguageButton({ languages, current, onChange, inBar = false }: { languages: Language[]; current: Language; onChange: (lang: Language) => void; inBar?: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
@@ -36,14 +36,15 @@ export function LanguageButton({ languages, current, onChange, compact }: { lang
   }, [open]);
 
   if (languages.length < 2) return null;
-  const shape = compact ? "w-11" : "px-4";
+  const shape = inBar ? "w-11" : "px-4";
+  const place = inBar ? "relative" : "fixed left-4 top-4 z-[60]";
 
   // Two languages: a simple switch to the other one.
   if (languages.length === 2) {
     const other = languages.find((l) => l !== current) ?? languages[0];
     return (
-      <button type="button" onClick={() => onChange(other)} lang={other} aria-label={labels[other].readIn} title={labels[other].readIn} className={`fixed left-4 top-4 z-[60] ${BUTTON} ${shape}`}>
-        <GlobeIcon /> {!compact && labels[other].languageName}
+      <button type="button" onClick={() => onChange(other)} lang={other} aria-label={labels[other].readIn} title={labels[other].readIn} className={`${place} ${BUTTON} ${shape}`}>
+        <GlobeIcon /> {!inBar && labels[other].languageName}
       </button>
     );
   }
@@ -51,13 +52,13 @@ export function LanguageButton({ languages, current, onChange, compact }: { lang
   // Three or four: a list, each language written in itself.
   const t = labels[current];
   return (
-    <div ref={box} className="fixed left-4 top-4 z-[60]">
+    <div ref={box} className={place}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" aria-label={t.chooseLanguage} title={t.chooseLanguage} className={`${BUTTON} ${shape}`}>
-        <GlobeIcon /> {!compact && labels[current].languageName}
-        {!compact && <Chevron />}
+        <GlobeIcon /> {!inBar && labels[current].languageName}
+        {!inBar && <Chevron />}
       </button>
       {open && (
-        <ul className="mt-2 min-w-[11rem] overflow-hidden rounded-2xl border border-metal/40 bg-night/95 py-1 text-[15px] text-metal shadow-lg backdrop-blur">
+        <ul className="absolute left-0 top-full mt-2 min-w-[11rem] overflow-hidden rounded-2xl border border-metal/40 bg-night/95 py-1 text-[15px] text-metal shadow-lg backdrop-blur">
           {languages.map((l) => (
             <li key={l}>
               <button

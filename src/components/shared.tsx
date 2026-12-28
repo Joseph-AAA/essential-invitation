@@ -102,15 +102,15 @@ export function MusicIcon({ on, className = "h-5 w-5" }: { on: boolean; classNam
   );
 }
 
-/** Round music on/off button, top right. */
-export function MusicButton({ playing, onToggle, t, className = "" }: { playing: boolean; onToggle: () => void; t: Labels; className?: string }) {
+/** Round music on/off button, top right of the screen. `inBar`: placed by the menu bar it sits in instead. */
+export function MusicButton({ playing, onToggle, t, className = "", inBar = false }: { playing: boolean; onToggle: () => void; t: Labels; className?: string; inBar?: boolean }) {
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-pressed={playing}
       aria-label={playing ? t.musicOn : t.musicOff}
-      className={`fixed right-4 top-4 z-40 grid h-11 w-11 place-items-center rounded-full backdrop-blur transition ${className}`}
+      className={`${inBar ? "" : "fixed right-4 top-4 z-40"} grid h-11 w-11 place-items-center rounded-full backdrop-blur transition ${className}`}
     >
       <MusicIcon on={playing} />
     </button>
